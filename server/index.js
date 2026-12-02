@@ -39,7 +39,12 @@ app.use(express.json({ limit: '5mb' }));
 app.use('/api', require('./routes/public'));
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/admin', (req, res, next) => { res.set('Cache-Control', 'no-store'); next(); }, require('./routes/admin'));
-app.get('/api/health', (req, res) => res.json({ ok: true, uptime: Math.round(process.uptime()), storage: db.mode() }));
+app.get('/api/health', (req, res) => {
+  const mailer = require('./services/mailer');
+  const sms = require('./services/sms');
+  // Only says WHICH services are connected — never any keys.
+  res.json({ ok: true, uptime: Math.round(process.uptime()), storage: db.mode(), email: mailer.provider(), sms: sms.configured() ? 'twilio' : 'none', version: (process.env.RENDER_GIT_COMMIT || '').slice(0, 7) || undefined });
+});
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
 
 // ---------- Uploaded media (images, resume)
