@@ -1,57 +1,35 @@
-# One-click deploy on Render (https://render.com) with a persistent disk
-# so your content, messages and uploaded images survive redeploys.
+# ─────────────────────────────────────────────────────────────────────────────
+#  FREE deployment on Render (no credit card): web service on the free plan +
+#  data in a free MongoDB Atlas cluster (set MONGODB_URI when Render asks).
+#  One-click: https://render.com/deploy?repo=https://github.com/GudipudiGoutham/Goutham_gudipudi
+#  Step-by-step guide: deploy/FREE-RENDER.md
+# ─────────────────────────────────────────────────────────────────────────────
 services:
   - type: web
-    name: portfolio
+    name: goutham-gudipudi
     runtime: node
-    plan: starter
+    plan: free
+    region: oregon
+    branch: main
     buildCommand: npm ci --omit=dev
     startCommand: node server/index.js
     healthCheckPath: /api/health
-    disk:
-      name: portfolio-data
-      mountPath: /var/data
-      sizeGB: 1
+    autoDeploy: true
     envVars:
       - key: NODE_ENV
         value: production
-      - key: DATA_DIR
-        value: /var/data/data
-      - key: UPLOAD_DIR
-        value: /var/data/uploads
+      - key: NODE_VERSION
+        value: "22"
+      - key: TIMEZONE
+        value: America/Phoenix
       - key: JWT_SECRET
         generateValue: true
-      - key: ADMIN_PATH
+      # Render asks you for these when you click Deploy:
+      - key: MONGODB_URI
         sync: false
       - key: ADMIN_EMAIL
         sync: false
       - key: ADMIN_PASSWORD
         sync: false
-      - key: SITE_URL
-        sync: false
-      - key: TIMEZONE
-        value: America/Phoenix
-      - key: OWNER_EMAIL
-        sync: false
-      - key: OWNER_PHONE
-        sync: false
-      - key: SMTP_HOST
-        sync: false
-      - key: SMTP_PORT
-        sync: false
-      - key: SMTP_SECURE
-        sync: false
-      - key: SMTP_USER
-        sync: false
-      - key: SMTP_PASS
-        sync: false
-      - key: MAIL_FROM
-        sync: false
-      - key: TWILIO_ACCOUNT_SID
-        sync: false
-      - key: TWILIO_AUTH_TOKEN
-        sync: false
-      - key: TWILIO_FROM
-        sync: false
-      - key: ANTHROPIC_API_KEY
+      - key: ADMIN_PATH
         sync: false

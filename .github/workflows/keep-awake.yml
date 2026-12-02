@@ -1,0 +1,28 @@
+# Render's free plan sleeps after 15 minutes without visitors. This free GitHub
+# job visits the site every 10 minutes so clients never wait for it to wake up,
+# and the daily-plan / meeting-reminder automations keep running.
+# Change the address in repository Settings → Secrets and variables → Actions →
+# Variables → SITE_URL (optional; defaults to the Render address below).
+name: Keep site awake
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Ping health endpoint
+        env:
+          SITE_URL: ${{ vars.SITE_URL || 'https://goutham-gudipudi.onrender.com' }}
+        run: |
+          for i in 1 2 3; do
+            if curl -fsS -m 90 "$SITE_URL/api/health"; then echo; exit 0; fi
+            echo "attempt $i failed, retrying…"; sleep 20
+          done
+          echo "::warning::Site did not respond at $SITE_URL"

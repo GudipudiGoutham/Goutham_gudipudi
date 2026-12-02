@@ -1,7 +1,5 @@
 'use strict';
 const express = require('express');
-const fs = require('fs');
-const path = require('path');
 const crypto = require('crypto');
 const multer = require('multer');
 const { DateTime } = require('luxon');
@@ -13,6 +11,7 @@ const notify = require('../services/notify');
 const jobs = require('../services/jobs');
 const publisher = require('../services/publish');
 const integrations = require('../services/integrations');
+const files = require('../storage/files');
 const scheduling = require('../services/scheduling');
 const { requireAdmin } = require('../middleware/auth');
 const { escapeHtml, clip, asyncH } = require('../lib/util');
@@ -93,45 +92,29 @@ router.delete('/content/:section/:id', (req, res) => {
 
 // ---------- Uploads (images + PDF resume)
 const ALLOWED = { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp', 'image/gif': '.gif', 'image/avif': '.avif', 'application/pdf': '.pdf' };
-const SIGNATURES = [
-  ['.jpg', [0xff, 0xd8, 0xff]], ['.png', [0x89, 0x50, 0x4e, 0x47]], ['.gif', [0x47, 0x49, 0x46]],
-  ['.pdf', [0x25, 0x50, 0x44, 0x46]], ['.webp', [0x52, 0x49, 0x46, 0x46]],
-];
-fs.mkdirSync(config.paths.uploads, { recursive: true });
+const SIGNATURES = { '.jpg': [0xff, 0xd8, 0xff], '.png': [0x89, 0x50, 0x4e, 0x47], '.gif': [0x47, 0x49, 0x46], '.pdf': [0x25, 0x50, 0x44, 0x46], '.webp': [0x52, 0x49, 0x46, 0x46] };
 const upload = multer({
-  storage: multer.diskStorage({
-    destination: config.paths.uploads,
-    filename: (req, file, cb) => cb(null, `${Date.now()}-${crypto.randomBytes(6).toString('hex')}${ALLOWED[file.mimetype]}`),
-  }),
+  storage: multer.memoryStorage(),
   limits: { fileSize: 8 * 1024 * 1024, files: 1 },
   fileFilter: (req, file, cb) => cb(ALLOWED[file.mimetype] ? null : Object.assign(new Error('Only JPG, PNG, WEBP, GIF, AVIF or PDF files are allowed'), { status: 400 }), !!ALLOWED[file.mimetype]),
 });
-router.post('/upload', upload.single('file'), (req, res) => {
+router.post('/upload', upload.single('file'), asyncH(async (req, res) => {
   if (!req.file) return res.status(400).json({ error: 'No file uploaded' });
+  const ext = ALLOWED[req.file.mimetype];
   // Verify the magic bytes match the declared type (AVIF has no simple prefix and is trusted on mimetype).
-  const ext = path.extname(req.file.filename);
-  const sig = SIGNATURES.find(([e]) => e === ext);
-  if (sig) {
-    const head = Buffer.alloc(4);
-    const fd = fs.openSync(req.file.path, 'r'); fs.readSync(fd, head, 0, 4, 0); fs.closeSync(fd);
-    if (!sig[1].every((b, i) => head[i] === b)) { fs.unlinkSync(req.file.path); return res.status(400).json({ error: 'File content does not match its type' }); }
-  }
-  res.status(201).json({ url: `/uploads/${req.file.filename}`, name: req.file.originalname, size: req.file.size });
-});
-router.get('/uploads', (req, res) => {
-  const files = fs.readdirSync(config.paths.uploads).filter((f) => !f.startsWith('.')).map((f) => {
-    const st = fs.statSync(path.join(config.paths.uploads, f));
-    return { url: `/uploads/${f}`, name: f, size: st.size, createdAt: st.mtime };
-  }).sort((a, b) => b.createdAt - a.createdAt);
-  res.json(files);
-});
-router.delete('/uploads/:name', (req, res) => {
-  const name = path.basename(req.params.name);
-  const p = path.join(config.paths.uploads, name);
-  if (!fs.existsSync(p)) return res.status(404).json({ error: 'Not found' });
-  fs.unlinkSync(p);
+  const sig = SIGNATURES[ext];
+  if (sig && !sig.every((b, i) => req.file.buffer[i] === b)) return res.status(400).json({ error: 'File content does not match its type' });
+  const name = `${Date.now()}-${crypto.randomBytes(6).toString('hex')}${ext}`;
+  await files.save(name, req.file.buffer, req.file.mimetype);
+  res.status(201).json({ url: `/uploads/${name}`, name: req.file.originalname, size: req.file.size });
+}));
+router.get('/uploads', asyncH(async (req, res) => {
+  res.json((await files.list()).map((f) => ({ ...f, url: `/uploads/${f.name}` })));
+}));
+router.delete('/uploads/:name', asyncH(async (req, res) => {
+  if (!(await files.remove(req.params.name))) return res.status(404).json({ error: 'Not found' });
   res.json({ ok: true });
-});
+}));
 
 // ---------- Inbox
 router.get('/messages', (req, res) => res.json(models.messages.all().sort((a, b) => b.createdAt.localeCompare(a.createdAt))));

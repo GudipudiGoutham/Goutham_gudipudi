@@ -21,7 +21,8 @@ const { seedIfEmpty } = require('../server/seed');
 const publisher = require('../server/services/publish');
 if (!live) seedIfEmpty();
 
-const { files, missing } = publisher.collectFiles();
-publisher.writeLocal(files);
-console.log(`[export-static] wrote ${files.map((f) => f.path).join(', ')} (${live ? 'live data' : 'seed content'})`);
-if (missing.length) console.warn(`[export-static] missing uploads (skipped): ${missing.join(', ')}`);
+publisher.collectFiles().then(({ files, missing }) => {
+  publisher.writeLocal(files);
+  console.log(`[export-static] wrote ${files.map((f) => f.path).join(', ')} (${live ? 'live data' : 'seed content'})`);
+  if (missing.length) console.warn(`[export-static] missing uploads (skipped): ${missing.join(', ')}`);
+});

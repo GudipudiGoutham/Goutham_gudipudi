@@ -11,6 +11,7 @@ const path = require('path');
 const config = require('../config');
 const models = require('../models');
 const db = require('../db');
+const uploads = require('../storage/files');
 
 const DATA_FILE = 'public/data/portfolio.json';
 const ASSET_DIR = 'public/assets/uploads';
@@ -45,13 +46,13 @@ function buildSnapshot() {
 }
 
 /** Files to publish: [{ path, buffer }]. Missing uploads are skipped and reported. */
-function collectFiles() {
+async function collectFiles() {
   const { snapshot, assets } = buildSnapshot();
   const files = [{ path: DATA_FILE, buffer: Buffer.from(JSON.stringify(snapshot, null, 2) + '\n') }];
   const missing = [];
   for (const name of assets) {
-    const src = path.join(config.paths.uploads, name);
-    if (fs.existsSync(src)) files.push({ path: `${ASSET_DIR}/${name}`, buffer: fs.readFileSync(src) });
+    const f = await uploads.read(name);
+    if (f) files.push({ path: `${ASSET_DIR}/${name}`, buffer: f.buffer });
     else missing.push(name);
   }
   return { files, missing };
@@ -118,7 +119,7 @@ function status() {
 }
 
 async function publish() {
-  const { files, missing } = collectFiles();
+  const { files, missing } = await collectFiles();
   const bytes = files.reduce((n, f) => n + f.buffer.length, 0);
   if (bytes > 50 * 1024 * 1024) throw Object.assign(new Error('Too much to publish at once (over 50 MB of images). Remove unused uploads.'), { status: 400 });
   if (!config.github.token) {

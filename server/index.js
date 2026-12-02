@@ -8,6 +8,8 @@ const fs = require('fs');
 const config = require('./config');
 const auth = require('./middleware/auth');
 const { seedIfEmpty } = require('./seed');
+const db = require('./db');
+const mongo = require('./storage/mongo');
 
 const app = express();
 app.set('trust proxy', 1);
@@ -37,11 +39,24 @@ app.use(express.json({ limit: '5mb' }));
 app.use('/api', require('./routes/public'));
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/admin', (req, res, next) => { res.set('Cache-Control', 'no-store'); next(); }, require('./routes/admin'));
-app.get('/api/health', (req, res) => res.json({ ok: true, uptime: process.uptime() }));
+app.get('/api/health', (req, res) => res.json({ ok: true, uptime: Math.round(process.uptime()), storage: db.mode() }));
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
 
 // ---------- Uploaded media (images, resume)
-app.use('/uploads', express.static(config.paths.uploads, { maxAge: '7d', setHeaders: (res) => res.set('X-Content-Type-Options', 'nosniff') }));
+const files = require('./storage/files');
+const UPLOAD_TYPES = { '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.gif': 'image/gif', '.avif': 'image/avif', '.pdf': 'application/pdf' };
+app.get('/uploads/:name', async (req, res, next) => {
+  try {
+    const f = await files.read(req.params.name);
+    if (!f) return res.status(404).send('Not found');
+    res.set({
+      'Content-Type': f.type || UPLOAD_TYPES[path.extname(req.params.name).toLowerCase()] || 'application/octet-stream',
+      'Cache-Control': 'public, max-age=604800',
+      'X-Content-Type-Options': 'nosniff',
+    });
+    res.send(f.buffer);
+  } catch (err) { next(err); }
+});
 
 // ---------- Admin portal: separate folder, separate path, never indexed, login-gated.
 const adminRouter = express.Router();
@@ -74,18 +89,42 @@ app.use((err, req, res, next) => { // eslint-disable-line no-unused-vars
 
 process.on('unhandledRejection', (err) => console.error('[unhandledRejection]', err));
 
-function start() {
-  fs.mkdirSync(config.paths.uploads, { recursive: true });
+async function start() {
+  if (config.mongoUri) {
+    const mdb = await mongo.connect(config.mongoUri);
+    const n = await db.init(mdb);
+    require('./storage/files').use(mdb);
+    console.log(`[db] using MongoDB (${n} stored documents loaded)`);
+  } else {
+    fs.mkdirSync(config.paths.uploads, { recursive: true });
+  }
   auth.ensureAdmin();
   seedIfEmpty();
   require('./services/integrations').apply();
   require('./services/jobs').start();
-  return app.listen(config.port, () => {
+  const server = app.listen(config.port, () => {
     console.log(`\n  Portfolio  → ${config.siteUrl}/`);
     console.log(`  Admin      → ${config.siteUrl}${config.adminPath}  (${config.adminEmail})`);
-    console.log(`  Mike AI    → ${config.ai.enabled ? `Claude (${config.ai.model})` : 'offline mode (set ANTHROPIC_API_KEY)'}\n`);
+    console.log(`  Mike AI    → ${config.ai.enabled ? `Claude (${config.ai.model})` : 'offline mode (set ANTHROPIC_API_KEY)'}`);
+    console.log(`  Storage    → ${db.mode()}\n`);
   });
+  // Hosts stop the app with SIGTERM on redeploy: finish pending database writes first.
+  for (const sig of ['SIGTERM', 'SIGINT']) {
+    process.once(sig, async () => {
+      server.close();
+      await db.flush();
+      await mongo.close();
+      process.exit(0);
+    });
+  }
+  return server;
 }
 
-if (require.main === module) start();
+if (require.main === module) {
+  start().catch((err) => {
+    console.error('[startup] failed:', err.message);
+    if (config.mongoUri) console.error('[startup] check MONGODB_URI and that Atlas Network Access allows 0.0.0.0/0');
+    process.exit(1);
+  });
+}
 module.exports = { app, start };

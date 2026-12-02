@@ -127,7 +127,11 @@ router.post('/chat', chatLimiter, asyncH(async (req, res) => {
   const existing = models.chats.find((c) => c.sessionId === sessionId)[0];
   const entry = [{ role: 'user', content: history[history.length - 1].content }, { role: 'assistant', content: text }];
   if (existing) models.chats.update(existing.id, { turns: [...existing.turns, ...entry].slice(-60) });
-  else models.chats.insert({ sessionId, turns: entry });
+  else {
+    models.chats.insert({ sessionId, turns: entry });
+    const all = models.chats.all();
+    if (all.length > 300) models.chats.replaceAll(all.slice(-300)); // keep the log bounded
+  }
 
   res.json({ reply: text, actions: [...new Set(actions)], source: out.source });
 }));
