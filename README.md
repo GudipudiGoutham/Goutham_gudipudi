@@ -123,7 +123,8 @@ Without a key, Mike still works in a simpler keyword-based offline mode.
 - Turn it on in **Settings → Pages → Build and deployment → Source: Deploy from a branch → `main` / `(root)`**. The site is then at `https://<user>.github.io/<repo>/`.
 - What works: every portfolio section, the contact form (sent by email through the free FormSubmit service; your first message triggers a one-time confirmation email), and Mike with built-in answers.
 - What doesn't: the admin portal, live editing, SMS, meeting booking and Claude-powered Mike, because these need the server.
-- To update the static copy: run `npm run export-static`, or `npm run export-static -- --live` to copy what you edited in the admin portal. Then commit `public/data/portfolio.json`.
+- **To update it:** run the site on your computer (`npm start`), edit in the admin portal, then open **Admin → Publish to GitHub Pages → Publish now**. This sends your text, photos and resume to GitHub in one commit. It needs a fine-grained `GITHUB_TOKEN` in `.env` with **Contents: Read and write** on this repository; the Publish page explains how to create one. Without a token, it saves the files into your project folder so you can upload them yourself.
+- From the command line: `npm run export-static -- --live` writes the same files locally.
 
 ### Full version
 
