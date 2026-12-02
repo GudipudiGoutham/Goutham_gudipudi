@@ -1,4 +1,6 @@
-/* Public portfolio: renders everything from /api/portfolio and live-updates via SSE. */
+/* Public portfolio: renders everything from /api/portfolio and live-updates via SSE.
+   Static mode (e.g. GitHub Pages, no server): falls back to data/portfolio.json,
+   sends the contact form through the configured form service, and hides booking. */
 (() => {
   'use strict';
   const $ = (s, r = document) => r.querySelector(s);
@@ -50,7 +52,7 @@
     $('#heroName').textContent = p.name;
     $('#heroTitle').textContent = p.title;
     $('#heroTagline').textContent = p.tagline;
-    $('#heroAvatar').src = safeUrl(p.avatar) ? p.avatar : '/assets/avatar.svg';
+    $('#heroAvatar').src = safeUrl(p.avatar) ? p.avatar : 'assets/avatar.svg';
     $('#heroAvatar').alt = `${p.name} profile photo`;
     $('#availability').classList.toggle('hidden', !p.availableForWork);
     const resume = $('#heroResume');
@@ -224,6 +226,18 @@
   $('#year').textContent = new Date().getFullYear();
 
   // ---------------- Contact form ----------------
+  // Static hosting has no server, so messages go through a form-to-email service.
+  async function sendStaticContact(f) {
+    if (f.website) return; // honeypot
+    if (!data.contactEndpoint) throw new Error(`Please email me directly at ${data.profile.email}`);
+    const res = await fetch(data.contactEndpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ name: f.name, email: f.email, phone: f.phone, _subject: `Portfolio: ${f.subject || 'New message'} — from ${f.name}`, message: f.message, _replyto: f.email, _template: 'table', _captcha: 'false' }),
+    });
+    const out = await res.json().catch(() => ({}));
+    if (!res.ok || String(out.success) === 'false') throw new Error(`Couldn't send right now — please email ${data.profile.email}`);
+  }
   function validate(form) {
     let ok = true;
     $$('[required]', form).forEach((el) => {
@@ -240,7 +254,9 @@
     if (!validate(form)) { status.textContent = 'Please fill in your name, a valid email and a message.'; status.classList.add('err'); return; }
     btn.disabled = true; btn.textContent = 'Sending…';
     try {
-      await api('/api/contact', { method: 'POST', body: JSON.stringify(Object.fromEntries(new FormData(form))) });
+      const fields = Object.fromEntries(new FormData(form));
+      if (data && data.static) await sendStaticContact(fields);
+      else await api('/api/contact', { method: 'POST', body: JSON.stringify(fields) });
       form.reset();
       status.textContent = "✓ Message sent! I'll get back to you soon — check your inbox for a confirmation.";
       status.classList.add('ok');
@@ -308,15 +324,25 @@
 
   // ---------------- Boot + live updates ----------------
   async function load() {
-    data = await api('/api/portfolio');
+    try {
+      data = await api('/api/portfolio');
+    } catch (err) {
+      const res = await fetch('data/portfolio.json', { cache: 'no-store' });
+      if (!res.ok) throw err;
+      data = { ...(await res.json()), static: true, meetingsEnabled: false };
+    }
     window.__portfolio = data;
     renderAll();
     document.dispatchEvent(new CustomEvent('portfolio:loaded', { detail: data }));
   }
-  load().catch(() => toast('Could not load the portfolio. Please refresh.'));
-  loadDays();
+  load().then(() => {
+    if (data.static) return; // no server: no booking or live updates
+    loadDays();
+    startLiveUpdates();
+  }).catch(() => toast('Could not load the portfolio. Please refresh.'));
 
-  if ('EventSource' in window) {
+  function startLiveUpdates() {
+    if (!('EventSource' in window)) return;
     let t;
     const es = new EventSource('/api/events');
     es.addEventListener('update', (ev) => {

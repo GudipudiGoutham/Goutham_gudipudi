@@ -118,6 +118,15 @@ Without a key, Mike still works in a simpler keyword-based offline mode.
 
 ## 5. Deploy
 
+### Quick free preview on GitHub Pages (no server)
+`public/` also works as plain static files. On GitHub Pages it reads `public/data/portfolio.json` instead of the API, and the root `index.html` redirects visitors to `public/`.
+- Turn it on in **Settings → Pages → Build and deployment → Source: Deploy from a branch → `main` / `(root)`**. The site is then at `https://<user>.github.io/<repo>/`.
+- What works: every portfolio section, the contact form (sent by email through the free FormSubmit service; your first message triggers a one-time confirmation email), and Mike with built-in answers.
+- What doesn't: the admin portal, live editing, SMS, meeting booking and Claude-powered Mike, because these need the server.
+- To update the static copy: run `npm run export-static`, or `npm run export-static -- --live` to copy what you edited in the admin portal. Then commit `public/data/portfolio.json`.
+
+### Full version
+
 > **Free option ($0):** [deploy/FREE-HOSTING.md](deploy/FREE-HOSTING.md) explains how to run it on an Oracle Cloud Always Free server with a free DuckDNS or is-a.dev address and automatic HTTPS. A single script, `deploy/setup-server.sh`, sets everything up.
 
 Your content lives in `data/` and `uploads/`, so the host needs **persistent storage**.
