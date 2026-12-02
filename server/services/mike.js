@@ -16,7 +16,7 @@ function portfolioContext() {
   const pr = p.profile;
   const strip = (o) => Object.fromEntries(Object.entries(o).filter(([k, v]) => !['id', 'createdAt', 'updatedAt', 'logo', 'image', 'icon', 'order'].includes(k) && v !== '' && v !== null && !(Array.isArray(v) && !v.length)));
   return JSON.stringify({
-    profile: strip({ name: pr.name, title: pr.title, tagline: pr.tagline, about: pr.about, location: pr.location, email: pr.email, yearsExperience: pr.yearsExperience, availableForWork: pr.availableForWork, socials: pr.socials, resumeUrl: pr.resumeUrl }),
+    profile: strip({ name: pr.name, title: pr.title, tagline: pr.tagline, about: pr.about, location: pr.location, email: pr.email, yearsExperience: pr.yearsExperience, availableForWork: pr.availableForWork, socials: pr.socials, resumeUrl: pr.resumeUrl && !/^https?:/i.test(pr.resumeUrl) ? `${config.siteUrl}/${pr.resumeUrl.replace(/^\//, '')}` : pr.resumeUrl }),
     experience: p.experience.map(strip),
     education: p.education.map(strip),
     skills: p.skills.map(strip),

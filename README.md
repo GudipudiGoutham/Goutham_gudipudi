@@ -1,5 +1,7 @@
 # Personal Portfolio: Website, Admin Portal, AI Assistant and Automations
 
+**🌐 Live site: https://gudipudigoutham.github.io/Goutham_gudipudi/**
+
 A full-stack personal portfolio built with Node.js and Express. **Everything on the website is edited from a private admin portal**: text, images, profile picture and resume. Changes show up on visitors' screens immediately, without a page reload.
 
 | | What it does |

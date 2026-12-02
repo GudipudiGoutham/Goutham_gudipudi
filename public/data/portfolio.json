@@ -9,12 +9,12 @@
     "phone": "",
     "avatar": "",
     "heroImage": "",
-    "resumeUrl": "",
+    "resumeUrl": "assets/Goutham_Gudipudi_Data_Engineer.pdf",
     "yearsExperience": "1+",
     "availableForWork": true,
     "socials": {
       "github": "https://github.com/GudipudiGoutham",
-      "linkedin": "",
+      "linkedin": "https://www.linkedin.com/in/gouthamgudipudi/",
       "twitter": "",
       "website": ""
     }
@@ -73,7 +73,7 @@
         "Generative AI",
         "Git"
       ],
-      "id": "ce8e6ff6-7640-421e-b274-4fb8cb34c378"
+      "id": "3f91de17-61f9-44c8-affe-98f9dc5b5844"
     },
     {
       "role": "Software Engineer",
@@ -105,7 +105,7 @@
         "Tableau",
         "Power BI"
       ],
-      "id": "3a5673df-ee8c-4b09-9c8c-3c7bff77ec6a"
+      "id": "f55fc9f0-a7a7-42f0-b26b-00aa7f87b87d"
     },
     {
       "role": "Graduate Teaching Assistant",
@@ -127,7 +127,7 @@
         "CSS",
         "JavaScript"
       ],
-      "id": "765a3f59-b02c-4759-9dfa-15d43b4d4083"
+      "id": "efd16649-ce55-4034-baac-40099183c9e2"
     }
   ],
   "education": [
@@ -142,7 +142,7 @@
       "grade": "",
       "description": "",
       "highlights": [],
-      "id": "e907084c-1da3-472c-8e1f-61b7bda80d4d"
+      "id": "075f9cf2-fecf-4b9f-ae29-a71abc603007"
     },
     {
       "degree": "Bachelor's in Electronics & Communication Engineering",
@@ -155,7 +155,7 @@
       "grade": "",
       "description": "",
       "highlights": [],
-      "id": "2a047c0c-5cf4-4d83-b22e-1bb751d63071"
+      "id": "eff33729-cd07-45e2-9aec-511cf2826120"
     }
   ],
   "skills": [
@@ -165,7 +165,7 @@
       "level": null,
       "icon": "",
       "order": 0,
-      "id": "897193a6-4df7-44cf-8aa3-13188ea2b8d4"
+      "id": "699c60b4-def2-413e-ace3-c8705a1b428b"
     },
     {
       "name": "Python",
@@ -173,7 +173,7 @@
       "level": null,
       "icon": "",
       "order": 1,
-      "id": "83078a01-6dc8-4ffc-9fe7-e692f0262c8c"
+      "id": "9f481c5b-64fe-4c4c-a304-18ad0f572362"
     },
     {
       "name": "T-SQL",
@@ -181,7 +181,7 @@
       "level": null,
       "icon": "",
       "order": 2,
-      "id": "0d90f8d1-a964-43f7-8795-619b5acd2b9f"
+      "id": "009a9f03-3cad-4152-bf2b-412bacb4cf20"
     },
     {
       "name": "PL/SQL",
@@ -189,7 +189,7 @@
       "level": null,
       "icon": "",
       "order": 3,
-      "id": "25553c5e-e6fa-492e-961d-eee78463d039"
+      "id": "bf2bcee7-bb6e-4109-9160-a49eaa2d068b"
     },
     {
       "name": "Java",
@@ -197,7 +197,7 @@
       "level": null,
       "icon": "",
       "order": 4,
-      "id": "1fdb2600-1320-4cd3-888b-dae3518c719d"
+      "id": "b01c1164-b522-4ade-912f-b4c3b21e1fab"
     },
     {
       "name": "C",
@@ -205,7 +205,7 @@
       "level": null,
       "icon": "",
       "order": 5,
-      "id": "e0512156-5ddd-4a4c-8bbd-ce8824f593b3"
+      "id": "100c7ae9-68a9-4d57-a6c8-4fac07c40b16"
     },
     {
       "name": "JavaScript",
@@ -213,7 +213,7 @@
       "level": null,
       "icon": "",
       "order": 6,
-      "id": "b36673de-6193-4374-b0f9-aedbdd7ca5c1"
+      "id": "8e732728-de82-438a-a4d5-c0e265e3d701"
     },
     {
       "name": "Azure Data Factory",
@@ -221,7 +221,7 @@
       "level": null,
       "icon": "",
       "order": 7,
-      "id": "bbc62b78-65ee-4435-ad69-16a470ec976d"
+      "id": "bd2feb51-c4cc-4282-90fb-d975f62e8fb3"
     },
     {
       "name": "Informatica",
@@ -229,7 +229,7 @@
       "level": null,
       "icon": "",
       "order": 8,
-      "id": "0f9ad1cc-529a-499e-bf49-a5ec7869b7cc"
+      "id": "4486eb2b-b32b-4133-a3a5-a4838f8330be"
     },
     {
       "name": "SSIS",
@@ -237,7 +237,7 @@
       "level": null,
       "icon": "",
       "order": 9,
-      "id": "9112c778-2870-4875-aac6-dea866ab43f0"
+      "id": "c7a557fe-e7ec-4859-8718-960fd71f12eb"
     },
     {
       "name": "SQL Server Agent",
@@ -245,7 +245,7 @@
       "level": null,
       "icon": "",
       "order": 10,
-      "id": "3bf0ad50-7aea-49b2-af55-2497b22a2d3b"
+      "id": "c5b1b6f5-13a0-4411-9023-61ac9ddc2930"
     },
     {
       "name": "SQL Server",
@@ -253,7 +253,7 @@
       "level": null,
       "icon": "",
       "order": 11,
-      "id": "93910389-1f65-4156-a139-c028a99809fc"
+      "id": "061bffcf-cd7f-4723-b706-b2ca53c19c2b"
     },
     {
       "name": "Oracle",
@@ -261,7 +261,7 @@
       "level": null,
       "icon": "",
       "order": 12,
-      "id": "aba26bad-0c2c-4166-b59f-68ad5ce0a2c6"
+      "id": "9d81ac2c-0c66-408a-a975-5f03d58e6ffa"
     },
     {
       "name": "MySQL",
@@ -269,7 +269,7 @@
       "level": null,
       "icon": "",
       "order": 13,
-      "id": "b0af01d0-809a-47a4-a61d-1a40d7e5f365"
+      "id": "697c7e7d-fdd5-44c8-843a-82d106d6e80c"
     },
     {
       "name": "Data Pipelines",
@@ -277,7 +277,7 @@
       "level": null,
       "icon": "",
       "order": 14,
-      "id": "0c853101-a63c-4c83-95fd-821fbec37f55"
+      "id": "1b306e0d-19ae-4acf-8560-37ff1027aa9a"
     },
     {
       "name": "ETL",
@@ -285,7 +285,7 @@
       "level": null,
       "icon": "",
       "order": 15,
-      "id": "6df4ec0c-689e-422b-8256-dbd38639b006"
+      "id": "d730f3d8-c871-4388-9d1a-4a790cb94a56"
     },
     {
       "name": "Data Integration",
@@ -293,7 +293,7 @@
       "level": null,
       "icon": "",
       "order": 16,
-      "id": "36db35cb-2af2-4c20-b7b2-b5929350ba4e"
+      "id": "d4e9ff19-923a-4b18-80d7-3fc6492de18a"
     },
     {
       "name": "Data Ingestion",
@@ -301,7 +301,7 @@
       "level": null,
       "icon": "",
       "order": 17,
-      "id": "917dc5cd-47fd-4d41-bd04-0308e9375635"
+      "id": "b0b0e248-5625-429d-880c-4b3d96dd2ab0"
     },
     {
       "name": "Data Quality Checks",
@@ -309,7 +309,7 @@
       "level": null,
       "icon": "",
       "order": 18,
-      "id": "bc3cd519-5d81-4728-8980-ab4b29112fa8"
+      "id": "ff748a7c-c67a-480f-800a-872c87b2543d"
     },
     {
       "name": "Data Profiling",
@@ -317,7 +317,7 @@
       "level": null,
       "icon": "",
       "order": 19,
-      "id": "cb48d11e-bca4-4523-b2c9-556f4a2b0c70"
+      "id": "cdafb730-3e81-4abb-92e3-00ffc928d4e9"
     },
     {
       "name": "Data Validation",
@@ -325,7 +325,7 @@
       "level": null,
       "icon": "",
       "order": 20,
-      "id": "2037d706-5cca-4a79-b162-ed0a076f543e"
+      "id": "68721403-bdb2-4377-9677-a3ef4da8116d"
     },
     {
       "name": "Data Reconciliation",
@@ -333,7 +333,7 @@
       "level": null,
       "icon": "",
       "order": 21,
-      "id": "64d2c28f-502c-462f-a8d5-b4c1e614bf89"
+      "id": "b7b71945-fb52-4936-98a5-9cdbb510d374"
     },
     {
       "name": "Source-to-Target Mapping",
@@ -341,7 +341,7 @@
       "level": null,
       "icon": "",
       "order": 22,
-      "id": "cda1e7f5-a35d-42c6-99c9-c38adb8aa86c"
+      "id": "02e2fc10-695e-4e8e-b133-ac7af1099016"
     },
     {
       "name": "Relational Database Design",
@@ -349,7 +349,7 @@
       "level": null,
       "icon": "",
       "order": 23,
-      "id": "d672524c-2dc5-4a3b-b6e7-4992743bcb2c"
+      "id": "c0da7e66-b81a-4603-b8c3-6eac61fe7bd6"
     },
     {
       "name": "Advanced SQL",
@@ -357,7 +357,7 @@
       "level": null,
       "icon": "",
       "order": 24,
-      "id": "f61a027f-0e6b-4ba5-a02e-3e35231fc5d5"
+      "id": "def8d56f-738d-4d1b-b4b4-ed60a3c07ee3"
     },
     {
       "name": "Window Functions",
@@ -365,7 +365,7 @@
       "level": null,
       "icon": "",
       "order": 25,
-      "id": "f2f21418-fb98-4b50-85d9-8996946f7092"
+      "id": "a13d3a28-e10c-4645-9100-63442ce2aed6"
     },
     {
       "name": "Query Optimization",
@@ -373,7 +373,7 @@
       "level": null,
       "icon": "",
       "order": 26,
-      "id": "d7defc0f-c4dd-47b4-a1c3-66677eb7dd4b"
+      "id": "94d0b0e5-9292-4187-937a-69c98292cd14"
     },
     {
       "name": "Stored Procedures",
@@ -381,7 +381,7 @@
       "level": null,
       "icon": "",
       "order": 27,
-      "id": "22730fda-1fd7-433d-bb11-af9f73567da9"
+      "id": "5fa4ed3a-8d5a-4505-a79c-035bbed9872c"
     },
     {
       "name": "User-Defined Functions",
@@ -389,7 +389,7 @@
       "level": null,
       "icon": "",
       "order": 28,
-      "id": "c3a49111-a82c-47b2-b415-6e3903dd7d17"
+      "id": "97fbf9f0-d0f5-406d-b45e-028045d0af83"
     },
     {
       "name": "CTEs",
@@ -397,7 +397,7 @@
       "level": null,
       "icon": "",
       "order": 29,
-      "id": "7a37cdbb-c5a0-486c-b03e-ca48641ae32d"
+      "id": "6f703694-2686-4af3-a088-95b05fb89a6e"
     },
     {
       "name": "Indexing",
@@ -405,7 +405,7 @@
       "level": null,
       "icon": "",
       "order": 30,
-      "id": "761aedbb-663b-409f-9576-e166dcc6a29c"
+      "id": "f0b38930-b3ef-4910-b779-d798f39d5165"
     },
     {
       "name": "Execution Plans",
@@ -413,7 +413,7 @@
       "level": null,
       "icon": "",
       "order": 31,
-      "id": "1cdd74bc-cbcb-4fdf-8c45-e9ef9835897a"
+      "id": "6f721c78-8b3a-4158-b239-fb35e99d4894"
     },
     {
       "name": "Pandas",
@@ -421,7 +421,7 @@
       "level": null,
       "icon": "",
       "order": 32,
-      "id": "42307de7-b352-41b8-80d9-3b9abbfa7a5e"
+      "id": "a74feba9-611d-43b9-8d19-7f10a4ba0774"
     },
     {
       "name": "NumPy",
@@ -429,7 +429,7 @@
       "level": null,
       "icon": "",
       "order": 33,
-      "id": "e2d68079-daad-4fce-a284-6a26feabbeb1"
+      "id": "0d2aa823-8813-4096-ba6e-dfa3bc8e304c"
     },
     {
       "name": "SQLAlchemy",
@@ -437,7 +437,7 @@
       "level": null,
       "icon": "",
       "order": 34,
-      "id": "7ce59758-2640-456f-a8d1-85060644831c"
+      "id": "76c50b03-8f71-4b03-a73c-a11c1c2a8780"
     },
     {
       "name": "Requests",
@@ -445,7 +445,7 @@
       "level": null,
       "icon": "",
       "order": 35,
-      "id": "0c00c53c-3e29-4535-9315-22a23d2c602c"
+      "id": "2a42049a-0908-4f3a-a8d9-c719f65e956e"
     },
     {
       "name": "OpenPyXL",
@@ -453,7 +453,7 @@
       "level": null,
       "icon": "",
       "order": 36,
-      "id": "c1104f4e-fcd1-4dc4-a2bf-8c76632483be"
+      "id": "7f88a4e8-a46a-4aa7-8cbb-13220fe8ee52"
     },
     {
       "name": "Microsoft Azure",
@@ -461,7 +461,7 @@
       "level": null,
       "icon": "",
       "order": 37,
-      "id": "24113237-5e67-4797-a967-0dff86edc745"
+      "id": "0655acf0-928e-4e5f-baa2-e1224c01491c"
     },
     {
       "name": "Azure Data Factory",
@@ -469,7 +469,7 @@
       "level": null,
       "icon": "",
       "order": 38,
-      "id": "d80db55b-09ad-46e7-89ac-d9a6dfb3d0da"
+      "id": "b84e5373-bccd-4005-94d9-f2e801849c7a"
     },
     {
       "name": "Cloud Storage",
@@ -477,7 +477,7 @@
       "level": null,
       "icon": "",
       "order": 39,
-      "id": "0d6c942d-ecf6-417b-bf7f-feb138b09f64"
+      "id": "21105a4e-5c73-4873-9efd-fd523403f579"
     },
     {
       "name": "REST APIs",
@@ -485,7 +485,7 @@
       "level": null,
       "icon": "",
       "order": 40,
-      "id": "30caf108-2fa5-46e3-a7b0-3b20142d64c2"
+      "id": "30343cf9-00fb-41fb-8443-400ebfa42e21"
     },
     {
       "name": "JSON",
@@ -493,7 +493,7 @@
       "level": null,
       "icon": "",
       "order": 41,
-      "id": "f95a4555-345e-485a-a55b-08d3c5d6b86a"
+      "id": "e6be224a-dbcd-496b-905c-6956b0da4519"
     },
     {
       "name": "XML",
@@ -501,7 +501,7 @@
       "level": null,
       "icon": "",
       "order": 42,
-      "id": "6062592b-3e01-4794-ba87-6d1d47747cbb"
+      "id": "50a63f2f-6030-40be-bf32-e62d0125f536"
     },
     {
       "name": "CSV",
@@ -509,7 +509,7 @@
       "level": null,
       "icon": "",
       "order": 43,
-      "id": "9455ab71-c1ed-47a8-8b8e-e38cf7a3c27e"
+      "id": "5ede7363-c1da-42be-aeed-bac324182959"
     },
     {
       "name": "Excel",
@@ -517,7 +517,7 @@
       "level": null,
       "icon": "",
       "order": 44,
-      "id": "14c67ee4-247f-4fc3-9c11-11f68615696f"
+      "id": "54aba05a-7fc5-4102-9c26-8b755090611b"
     },
     {
       "name": "Generative AI",
@@ -525,7 +525,7 @@
       "level": null,
       "icon": "",
       "order": 45,
-      "id": "be955669-914e-43ca-b71d-cccb498b93cc"
+      "id": "1c005bc4-db90-42f8-b510-7939b010a7a2"
     },
     {
       "name": "LLMs",
@@ -533,7 +533,7 @@
       "level": null,
       "icon": "",
       "order": 46,
-      "id": "13f96ffe-2900-4d52-9bdd-af6908ef79cb"
+      "id": "d776f514-6620-488c-bfe1-2ec9ead60c7a"
     },
     {
       "name": "Prompt Engineering",
@@ -541,7 +541,7 @@
       "level": null,
       "icon": "",
       "order": 47,
-      "id": "2c8bd127-6dd1-4a88-b491-ec3c03da672b"
+      "id": "afec6e33-d392-458f-82d9-588afc97779f"
     },
     {
       "name": "RAG",
@@ -549,7 +549,7 @@
       "level": null,
       "icon": "",
       "order": 48,
-      "id": "bd3df049-95fe-4d33-962e-b51c937bc3f1"
+      "id": "f578e687-54b6-4cf7-a001-c44cc81de5d6"
     },
     {
       "name": "Embeddings",
@@ -557,7 +557,7 @@
       "level": null,
       "icon": "",
       "order": 49,
-      "id": "8339ed12-c7cc-4959-8462-7606d8ce3420"
+      "id": "17873af5-da3e-405c-b733-68d54db0940a"
     },
     {
       "name": "Vector Search",
@@ -565,7 +565,7 @@
       "level": null,
       "icon": "",
       "order": 50,
-      "id": "fdc1a06b-b9f8-4007-9afb-81a0a16851d4"
+      "id": "dfce6d27-7db3-4680-988c-cf24465f6170"
     },
     {
       "name": "NLP",
@@ -573,7 +573,7 @@
       "level": null,
       "icon": "",
       "order": 51,
-      "id": "662c3009-18e4-4341-bbc5-e7e65edabdd7"
+      "id": "c006d4e1-7fae-41e5-9f09-fc06ce5cce52"
     },
     {
       "name": "Tableau",
@@ -581,7 +581,7 @@
       "level": null,
       "icon": "",
       "order": 52,
-      "id": "07575c9e-6aa7-49e2-a054-a6fafe95b2db"
+      "id": "ebf65555-d9ce-4292-ab31-ff740ae2d0c2"
     },
     {
       "name": "Power BI",
@@ -589,7 +589,7 @@
       "level": null,
       "icon": "",
       "order": 53,
-      "id": "13829bbd-f3d8-48d2-9b53-dbb9649dc475"
+      "id": "e7f7f526-33f3-4c0e-a27c-a8b3f35a41bc"
     },
     {
       "name": "Excel",
@@ -597,7 +597,7 @@
       "level": null,
       "icon": "",
       "order": 54,
-      "id": "2868ca26-8d0d-488d-b71a-a95a6ceb076e"
+      "id": "b3fce90b-2a06-4a28-a2b1-d90a107ad969"
     },
     {
       "name": "Git",
@@ -605,7 +605,7 @@
       "level": null,
       "icon": "",
       "order": 55,
-      "id": "e4a85af1-2acf-485d-a20a-efd0f8981150"
+      "id": "1ef34165-d113-4553-bf75-ac41938a26b4"
     },
     {
       "name": "GitHub",
@@ -613,7 +613,7 @@
       "level": null,
       "icon": "",
       "order": 56,
-      "id": "dc5d9002-918c-4d30-a8ea-05909c19d95a"
+      "id": "acc0493f-d064-4644-bcbf-9a431be02922"
     },
     {
       "name": "Code Reviews",
@@ -621,7 +621,7 @@
       "level": null,
       "icon": "",
       "order": 57,
-      "id": "07e86d7f-d6a9-4409-817b-7d5745b23928"
+      "id": "ff53ab3e-a1f1-4311-9661-87d403176cba"
     },
     {
       "name": "VS Code",
@@ -629,7 +629,7 @@
       "level": null,
       "icon": "",
       "order": 58,
-      "id": "cb090ea6-2dec-4ecb-9a17-bcaad29da9e0"
+      "id": "7e877ca6-5496-4b0c-836d-70ad008607f4"
     },
     {
       "name": "Jupyter",
@@ -637,7 +637,7 @@
       "level": null,
       "icon": "",
       "order": 59,
-      "id": "752e2c99-ab56-4888-b832-24bda7547b2a"
+      "id": "ac0b4777-a32f-4be1-9104-e6fe05644fb3"
     },
     {
       "name": "SSMS",
@@ -645,7 +645,7 @@
       "level": null,
       "icon": "",
       "order": 60,
-      "id": "92e13cf9-6187-4684-9ba0-997894ccc19f"
+      "id": "f5f35370-9be7-4619-8fde-3a8a4b7f6128"
     },
     {
       "name": "Oracle SQL Developer",
@@ -653,7 +653,7 @@
       "level": null,
       "icon": "",
       "order": 61,
-      "id": "727f7952-63ae-498e-9867-fb2e56b9c930"
+      "id": "184a215e-11a5-4daf-84c6-d5ca6b80af4c"
     },
     {
       "name": "Agile",
@@ -661,7 +661,7 @@
       "level": null,
       "icon": "",
       "order": 62,
-      "id": "249d9b13-d4e4-4be0-add9-089d07c7c43f"
+      "id": "772db9f6-3027-46a5-a309-7281dedb0479"
     },
     {
       "name": "SDLC",
@@ -669,7 +669,7 @@
       "level": null,
       "icon": "",
       "order": 63,
-      "id": "a5990d41-c5d6-457a-9408-e8ab6f567a97"
+      "id": "cef85044-d49b-448d-89df-cb347ec3f6a8"
     }
   ],
   "certifications": [
@@ -680,8 +680,8 @@
       "issueDate": "",
       "expiryDate": "",
       "credentialId": "",
-      "credentialUrl": "",
-      "id": "d796c9d6-feb1-4c89-94d3-9d49bc58f774"
+      "credentialUrl": "https://verify.openedg.org/?id=Wu6y.baPF.Q1x5",
+      "id": "63a8893d-6415-49f2-a0b2-013c3a86c63b"
     },
     {
       "name": "Oracle Database SQL Certified Associate (1Z0-071)",
@@ -690,8 +690,8 @@
       "issueDate": "",
       "expiryDate": "",
       "credentialId": "",
-      "credentialUrl": "",
-      "id": "5d6715df-c057-46f6-8b78-18c5b9857fe6"
+      "credentialUrl": "https://catalog-education.oracle.com/ords/certview/sharebadge?id=E3A495DAC94485C6A53345D037B5803291074E5C25E75A7BE2EF28FD0E1291A6",
+      "id": "4ddb9926-649c-4e4b-ba32-f5d2dea1674b"
     },
     {
       "name": "Deep Learning",
@@ -700,8 +700,8 @@
       "issueDate": "",
       "expiryDate": "",
       "credentialId": "",
-      "credentialUrl": "",
-      "id": "cd685004-6c73-49e9-9b39-426102e69555"
+      "credentialUrl": "https://archive.nptel.ac.in/noc/Ecertificate/?q=NPTEL22CS124S6434294710049323",
+      "id": "07c2a574-72aa-43c8-ae11-c5151e9acf31"
     },
     {
       "name": "Programming in Java",
@@ -710,8 +710,8 @@
       "issueDate": "",
       "expiryDate": "",
       "credentialId": "",
-      "credentialUrl": "",
-      "id": "77a9023a-932e-47b2-9b21-2b6113e6a233"
+      "credentialUrl": "https://archive.nptel.ac.in/noc/Ecertificate/?q=NPTEL21CS56S2354121903133757",
+      "id": "3cdc2722-5da7-4e93-9d8f-35718a8d4e89"
     }
   ],
   "projects": [
@@ -733,7 +733,7 @@
       "repoUrl": "https://github.com/GudipudiGoutham/Goutham_gudipudi",
       "featured": true,
       "order": 1,
-      "id": "f5b944b3-7d30-40ba-b309-c9c712892389"
+      "id": "cfe25940-2dec-4301-aac4-e47105e7f01e"
     }
   ],
   "contactEndpoint": "https://formsubmit.co/ajax/gudipudigouthamms@gmail.com",
