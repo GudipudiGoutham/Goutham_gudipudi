@@ -32,7 +32,7 @@ router.get('/overview', (req, res) => {
     upcomingCount: upcoming.length,
     today: jobs.todaysAgenda(today),
     chats: models.chats.all().length,
-    integrations: { email: mailer.configured(), sms: sms.configured(), ai: config.ai.enabled, ownerEmail: config.ownerEmail, ownerPhone: config.ownerPhone ? config.ownerPhone.replace(/.(?=.{4})/g, '•') : '' },
+    integrations: { email: mailer.configured(), emailProvider: mailer.provider(), sms: sms.configured(), ai: config.ai.enabled, ownerEmail: config.ownerEmail, ownerPhone: config.ownerPhone ? config.ownerPhone.replace(/.(?=.{4})/g, '•') : '' },
     timezone: zone,
     siteUrl: config.siteUrl,
   });
@@ -129,6 +129,7 @@ router.post('/messages/:id/reply', asyncH(async (req, res) => {
   const m = models.messages.get(req.params.id);
   if (!m) return res.status(404).json({ error: 'Not found' });
   const body = clip(req.body?.body, 10000);
+  if (!mailer.configured()) return res.status(400).json({ error: 'Email is not set up yet — add your Brevo key in Settings → 🔑 Email, SMS & AI keys' });
   if (!body) return res.status(400).json({ error: 'Reply cannot be empty' });
   const owner = models.profile.get();
   const result = await mailer.send({
@@ -136,7 +137,7 @@ router.post('/messages/:id/reply', asyncH(async (req, res) => {
     subject: `Re: ${m.subject}`,
     html: mailer.layout(`Re: ${m.subject}`, `<div style="white-space:pre-wrap">${escapeHtml(body)}</div><p>— ${escapeHtml(owner.name)}</p><hr style="border:none;border-top:1px solid #eee"><p style="color:#8a8fa8;font-size:13px">On ${escapeHtml(new Date(m.createdAt).toUTCString())}, ${escapeHtml(m.name)} wrote:<br>${escapeHtml(m.message)}</p>`),
   });
-  if (!result.ok) return res.status(502).json({ error: result.skipped ? 'Email is not configured (set SMTP_* in .env)' : `Email failed: ${result.error}` });
+  if (!result.ok) return res.status(424).json({ error: `Email failed: ${result.error}` });
   res.json(models.messages.update(m.id, { status: 'replied', replies: [...(m.replies || []), { body, at: new Date().toISOString() }] }));
 }));
 

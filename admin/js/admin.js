@@ -149,7 +149,7 @@
           ${!o.today.meetings.length && !o.today.tasks.length ? '<div class="empty">Nothing planned today. <a href="#planner" style="color:var(--accent)">Add a task →</a></div>' : ''}
         </div>
         <div class="card"><h2>🔌 Integrations</h2>
-          ${integ(o.integrations.email, 'Email (SMTP)', 'Add in Settings → keys')}
+          ${integ(o.integrations.email, `Email${o.integrations.emailProvider && o.integrations.emailProvider !== 'none' ? ` (${o.integrations.emailProvider === 'brevo' ? 'Brevo' : 'SMTP'})` : ''}`, 'Add Brevo key in Settings → keys')}
           ${integ(!!o.integrations.ownerEmail, `Owner inbox ${o.integrations.ownerEmail ? `· ${esc(o.integrations.ownerEmail)}` : ''}`, 'Add in Settings → keys')}
           ${integ(o.integrations.sms, `SMS / WhatsApp alerts ${o.integrations.ownerPhone ? `· ${esc(o.integrations.ownerPhone)}` : ''}`, 'Add in Settings → keys')}
           ${integ(o.integrations.ai, 'Mike AI (Claude)', 'Add in Settings → keys (offline mode now)')}
@@ -488,7 +488,14 @@
         <div class="form-grid">
           <label>Where to send notifications (your email)<input name="ownerEmail" type="email" value="${esc(ig.ownerEmail)}" placeholder="you@gmail.com"></label>
           <label>Your mobile for SMS alerts<input name="ownerPhone" value="${esc(ig.ownerPhone)}" placeholder="+19285551234"></label>
-          <div class="full"><h3 style="font-size:14px;margin:6px 0 2px">📧 Email (Gmail)</h3><small class="muted">Google Account → Security → 2-Step Verification → <b>App passwords</b> → create one and paste it below.</small></div>
+          <div class="full"><h3 style="font-size:14px;margin:6px 0 2px">📧 Email via Brevo — free, <b>use this on Render</b> ${ig.emailProvider === 'brevo' ? '<span class="badge replied">active</span>' : ''}</h3>
+            <small class="muted">Render's free plan blocks normal email sending, so emails go through Brevo (free, 300/day, no card):
+            <b>brevo.com</b> → sign up → <b>Senders, Domains &amp; Dedicated IPs → Senders → Add sender</b> (your Gmail, then click the link Brevo emails you) →
+            <b>SMTP &amp; API → API Keys → Generate a new API key</b> → paste it below.</small></div>
+          <label>Brevo API key ${ig.brevoKey.set ? `<small class="muted">saved ${esc(ig.brevoKey.hint)}</small>` : ''}<input name="brevoKey" type="password" placeholder="${ig.brevoKey.set ? 'leave empty to keep' : 'xkeysib-…'}" autocomplete="new-password"></label>
+          <label>Verified sender email (your Gmail)<input name="brevoSenderEmail" type="email" value="${esc(ig.brevoSenderEmail)}" placeholder="you@gmail.com"></label>
+          <label class="full">Sender name<input name="brevoSenderName" value="${esc(ig.brevoSenderName)}" placeholder="Goutham Gudipudi"></label>
+          <div class="full"><h3 style="font-size:14px;margin:6px 0 2px">📧 Email via Gmail SMTP — only on Oracle/paid servers ${ig.emailProvider === 'smtp' ? '<span class="badge replied">active</span>' : ''}</h3><small class="muted">Google Account → Security → 2-Step Verification → <b>App passwords</b>. Leave empty when using Brevo.</small></div>
           <label>Gmail address (sends the emails)<input name="smtpUser" value="${esc(ig.smtpUser)}" placeholder="you@gmail.com"></label>
           <label>Gmail App Password ${ig.smtpPass.set ? `<small class="muted">saved ${esc(ig.smtpPass.hint)}</small>` : ''}<input name="smtpPass" type="password" placeholder="${ig.smtpPass.set ? 'leave empty to keep' : '16-character app password'}" autocomplete="new-password"></label>
           <label>SMTP server<input name="smtpHost" value="${esc(ig.smtpHost || 'smtp.gmail.com')}"></label>
@@ -511,9 +518,11 @@
     $('#intForm').addEventListener('submit', async (e) => {
       e.preventDefault(); const f = e.currentTarget;
       const body = {};
-      ['ownerEmail', 'ownerPhone', 'smtpHost', 'smtpPort', 'smtpUser', 'smtpPass', 'mailFrom', 'twilioSid', 'twilioToken', 'twilioFrom', 'anthropicKey'].forEach((k) => { body[k] = f.elements[k].value; });
+      ['ownerEmail', 'ownerPhone', 'brevoKey', 'brevoSenderEmail', 'brevoSenderName', 'smtpHost', 'smtpPort', 'smtpUser', 'smtpPass', 'mailFrom', 'twilioSid', 'twilioToken', 'twilioFrom', 'anthropicKey'].forEach((k) => { body[k] = f.elements[k].value; });
       body.smtpSecure = f.smtpSecure.checked; body.twilioWhatsapp = f.twilioWhatsapp.checked;
       if (body.smtpUser && !body.mailFrom) body.mailFrom = body.smtpUser;
+      if (!body.smtpUser) { delete body.smtpHost; delete body.smtpPort; delete body.smtpSecure; }
+      if (body.brevoSenderEmail && !body.ownerEmail) body.ownerEmail = body.brevoSenderEmail;
       try { await send('PUT', '/admin/integrations', body); toast('Keys saved ✓ — active now'); views.settings(); } catch (er) { fail(er); }
     });
     $('#setForm').addEventListener('submit', async (e) => {

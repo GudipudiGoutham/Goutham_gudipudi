@@ -27,6 +27,9 @@ const FIELDS = {
   twilioFrom: [['twilio', 'from'], 'phone'],
   twilioWhatsapp: [['twilio', 'whatsapp'], 'bool'],
   anthropicKey: [['ai', 'key'], 'text', true],
+  brevoKey: [['brevo', 'key'], 'text', true],
+  brevoSenderEmail: [['brevo', 'senderEmail'], 'email'],
+  brevoSenderName: [['brevo', 'senderName'], 'text'],
 };
 
 const getPath = (p) => p.reduce((o, k) => o[k], config);
@@ -55,7 +58,7 @@ function apply() {
 
 /** Masked view for the admin UI. */
 function view() {
-  const out = {};
+  const out = { emailProvider: mailer.provider() };
   for (const [k, [p, type, secret]] of Object.entries(FIELDS)) {
     const v = getPath(p);
     out[k] = secret ? { set: Boolean(v), hint: v ? `••••${String(v).slice(-4)}` : '' } : (type === 'bool' ? !!v : v ?? '');

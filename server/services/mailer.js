@@ -4,10 +4,13 @@ const config = require('../config');
 const { escapeHtml } = require('../lib/util');
 
 let transport = null;
-const configured = () => Boolean(config.smtp.host && config.smtp.user && config.smtp.pass);
+const smtpConfigured = () => Boolean(config.smtp.host && config.smtp.user && config.smtp.pass);
+const brevoConfigured = () => Boolean(config.brevo.key && config.brevo.senderEmail);
+const configured = () => brevoConfigured() || smtpConfigured();
+const provider = () => (brevoConfigured() ? 'brevo' : smtpConfigured() ? 'smtp' : 'none');
 
 function getTransport() {
-  if (!transport && configured()) {
+  if (!transport && smtpConfigured()) {
     transport = nodemailer.createTransport({
       host: config.smtp.host,
       port: config.smtp.port,
@@ -33,10 +36,46 @@ function layout(title, bodyHtml) {
  * Send an email. Returns { ok, skipped?, error? } and never throws, so a mail
  * outage can't break a form submission (the message is still saved in the inbox).
  */
-async function send({ to, subject, html, text, replyTo, attachments }) {
+/** Brevo transactional email API (HTTPS, so it works where SMTP ports are blocked). */
+async function sendBrevo({ to, subject, html, text, replyTo, attachments }) {
+  const email = (s) => { const m = String(s || '').match(/<([^>]+)>/); return (m ? m[1] : String(s || '')).trim(); };
+  const body = {
+    sender: { email: config.brevo.senderEmail, name: config.brevo.senderName || undefined },
+    to: String(to).split(',').map((x) => ({ email: email(x) })).filter((x) => x.email),
+    subject,
+    htmlContent: html || undefined,
+    textContent: html ? undefined : text,
+    replyTo: replyTo ? { email: email(replyTo) } : undefined,
+    attachment: attachments?.length
+      ? attachments.map((a) => ({ name: a.filename, content: Buffer.from(a.content).toString('base64') }))
+      : undefined,
+  };
+  try {
+    const res = await fetch(process.env.BREVO_API_URL || 'https://api.brevo.com/v3/smtp/email', {
+      method: 'POST',
+      headers: { 'api-key': config.brevo.key, 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(body),
+    });
+    if (!res.ok) {
+      const detail = await res.json().catch(() => ({}));
+      const msg = detail.message || `HTTP ${res.status}`;
+      console.error('[mail:brevo:error]', res.status, msg);
+      const hint = /sender/i.test(msg) ? ' — verify the sender email in Brevo (Senders, Domains & Dedicated IPs → Senders)' : res.status === 401 ? ' — check the Brevo API key' : '';
+      return { ok: false, error: `Brevo: ${msg}${hint}` };
+    }
+    return { ok: true };
+  } catch (err) {
+    console.error('[mail:brevo:error]', err.message);
+    return { ok: false, error: `Brevo unreachable: ${err.message}` };
+  }
+}
+
+async function send(opts) {
+  if (brevoConfigured()) return sendBrevo(opts);
+  const { to, subject, html, text, replyTo, attachments } = opts;
   const t = getTransport();
   if (!t) {
-    console.log(`[mail:skipped] SMTP not configured → to=${to} subject="${subject}"`);
+    console.log(`[mail:skipped] email not configured → to=${to} subject="${subject}"`);
     return { ok: false, skipped: true };
   }
   try {
@@ -44,10 +83,11 @@ async function send({ to, subject, html, text, replyTo, attachments }) {
     return { ok: true };
   } catch (err) {
     console.error('[mail:error]', err.message);
-    return { ok: false, error: err.message };
+    const blocked = /ETIMEDOUT|ECONNREFUSED|ENETUNREACH|Greeting never received|Connection timeout/i.test(err.message);
+    return { ok: false, error: blocked ? `${err.message} — this host blocks SMTP; use Brevo (Settings → Keys)` : err.message };
   }
 }
 
 const reset = () => { transport = null; };
 
-module.exports = { send, layout, configured, reset };
+module.exports = { send, layout, configured, provider, reset };
