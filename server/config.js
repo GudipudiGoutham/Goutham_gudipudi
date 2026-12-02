@@ -45,6 +45,14 @@ const config = {
     from: process.env.MAIL_FROM || process.env.SMTP_USER || '',
   },
 
+  // Email over HTTPS through Brevo (free: 300/day). Needed on hosts that block
+  // SMTP ports, such as Render's free plan. Takes priority over SMTP when set.
+  brevo: {
+    key: process.env.BREVO_API_KEY || '',
+    senderEmail: process.env.BREVO_SENDER_EMAIL || '',
+    senderName: process.env.BREVO_SENDER_NAME || '',
+  },
+
   twilio: {
     sid: process.env.TWILIO_ACCOUNT_SID || '',
     token: process.env.TWILIO_AUTH_TOKEN || '',

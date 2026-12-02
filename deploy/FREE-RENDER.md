@@ -53,8 +53,12 @@ It takes about 15 minutes. When you're done you'll have two links:
 ## Part C: Turn everything on, about 3 minutes
 
 1. Open `https://<your-render-address>/<ADMIN_PATH>` and log in with your email and password.
-2. Go to **Settings → 🔑 Email, SMS & AI keys**:
-   - **Gmail App Password**: in your Google Account, go to Security → 2-Step Verification → App passwords → create one → paste it here.
+2. **Email (free, through Brevo).** Render's free plan blocks normal (SMTP) email, so the site sends email through Brevo instead (free, 300 emails/day, no card):
+   1. Sign up at **https://www.brevo.com** (Google sign-in works).
+   2. Click your name (top right) → **Senders, Domains & Dedicated IPs → Senders → Add a sender**. Enter your Gmail address, then click the confirmation link Brevo emails you.
+   3. Go to **SMTP & API → API Keys → Generate a new API key**, name it `portfolio`, and copy it.
+   4. In the admin portal, go to **Settings → 🔑 Email, SMS & AI keys → Email via Brevo**. Paste the key, enter your Gmail as the sender, and click **Save keys**.
+   - Replies to clients come from your Gmail address, and clients' answers go straight to your Gmail inbox. The first few may land in the client's spam folder; ask them to mark the email as "not spam".
    - Optional: Twilio (SMS alerts) and the Anthropic key (smarter Mike).
 3. On the **Dashboard**, click **Send test email** to check that email works.
 

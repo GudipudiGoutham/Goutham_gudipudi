@@ -177,3 +177,46 @@ test('integration keys are saved, applied and never returned in full', async () 
   assert.equal((await req('PUT', '/api/admin/integrations', { ownerPhone: '12345' })).status, 400);
   assert.equal((await fetch(`${base}/api/admin/integrations`)).status, 401);
 });
+
+test('replies are sent through Brevo when configured (works where SMTP is blocked)', async () => {
+  const http = require('http');
+  const received = [];
+  const mock = http.createServer((rq, rs) => {
+    let b = ''; rq.on('data', (c) => (b += c)); rq.on('end', () => {
+      received.push({ key: rq.headers['api-key'], body: JSON.parse(b) });
+      rs.writeHead(201, { 'Content-Type': 'application/json' }); rs.end('{"messageId":"<x@brevo>"}');
+    });
+  });
+  await new Promise((r) => mock.listen(0, r));
+  process.env.BREVO_API_URL = `http://127.0.0.1:${mock.address().port}/v3/smtp/email`;
+  try {
+    // No email set up → clear message
+    const msgs = (await req('GET', '/api/admin/messages')).body;
+    const m = msgs.find((x) => x.email === 'r@company.com');
+    await req('PUT', '/api/admin/integrations', { smtpUser: '', smtpPass: '', clear: { smtpPass: true } });
+    const none = await req('POST', `/api/admin/messages/${m.id}/reply`, { body: 'Thanks!' });
+    assert.equal(none.status, 400);
+    assert.match(none.body.error, /Brevo/);
+
+    const saved = await req('PUT', '/api/admin/integrations', { brevoKey: 'xkeysib-test-1234', brevoSenderEmail: 'me@gmail.com', brevoSenderName: 'Goutham' });
+    assert.equal(saved.body.emailProvider, 'brevo');
+    assert.deepEqual(saved.body.brevoKey, { set: true, hint: '••••1234' });
+    const ok = await req('POST', `/api/admin/messages/${m.id}/reply`, { body: 'Thanks for reaching out!' });
+    assert.equal(ok.status, 200);
+    assert.equal(ok.body.status, 'replied');
+    const sent = received.at(-1);
+    assert.equal(sent.key, 'xkeysib-test-1234');
+    assert.deepEqual(sent.body.sender, { email: 'me@gmail.com', name: 'Goutham' });
+    assert.deepEqual(sent.body.to, [{ email: 'r@company.com' }]);
+    assert.match(sent.body.subject, /^Re: /);
+    assert.match(sent.body.htmlContent, /Thanks for reaching out!/);
+
+    // Meeting confirmation carries the .ics invite as a base64 attachment
+    const mail = require('../server/services/mailer');
+    await mail.send({ to: 'g@x.com', subject: 'Invite', html: '<p>x</p>', attachments: [{ filename: 'invite.ics', content: 'BEGIN:VCALENDAR' }] });
+    assert.deepEqual(received.at(-1).body.attachment, [{ name: 'invite.ics', content: Buffer.from('BEGIN:VCALENDAR').toString('base64') }]);
+  } finally {
+    delete process.env.BREVO_API_URL;
+    mock.close();
+  }
+});
