@@ -30,7 +30,7 @@ const config = {
   // Where contact-form messages and meeting requests are delivered.
   ownerEmail: process.env.OWNER_EMAIL || '',
   ownerPhone: process.env.OWNER_PHONE || '',
-  timezone: process.env.TIMEZONE || 'Asia/Kolkata',
+  timezone: process.env.TIMEZONE || 'America/Phoenix',
 
   smtp: {
     host: process.env.SMTP_HOST || '',

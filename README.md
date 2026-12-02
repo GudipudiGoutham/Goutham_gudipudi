@@ -118,6 +118,8 @@ Without a key, Mike still works in a simpler keyword-based offline mode.
 
 ## 5. Deploy
 
+> **Free option ($0):** [deploy/FREE-HOSTING.md](deploy/FREE-HOSTING.md) explains how to run it on an Oracle Cloud Always Free server with a free DuckDNS or is-a.dev address and automatic HTTPS. A single script, `deploy/setup-server.sh`, sets everything up.
+
 Your content lives in `data/` and `uploads/`, so the host needs **persistent storage**.
 
 - **Render:** push this repository, choose *New → Blueprint*, and it reads `render.yaml`, which includes a persistent disk. Fill in the environment variables it asks for.
