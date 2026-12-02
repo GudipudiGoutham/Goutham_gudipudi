@@ -162,3 +162,18 @@ test('publish status endpoint is admin-only', async () => {
   const anon = await fetch(`${base}/api/admin/publish`);
   assert.equal(anon.status, 401);
 });
+
+test('integration keys are saved, applied and never returned in full', async () => {
+  const config = require('../server/config');
+  const r = await req('PUT', '/api/admin/integrations', { ownerEmail: 'me@test.dev', smtpUser: 'me@gmail.com', smtpPass: 'abcd efgh ijkl mnop', smtpHost: 'smtp.gmail.com', smtpPort: 465, smtpSecure: true, twilioFrom: '+1 555 000 1234' });
+  assert.equal(r.status, 200);
+  assert.deepEqual(r.body.smtpPass, { set: true, hint: '••••mnop' });
+  assert.equal(r.body.twilioFrom, '+15550001234');
+  assert.equal(config.smtp.pass, 'abcd efgh ijkl mnop');
+  assert.equal(config.ownerEmail, 'me@test.dev');
+  const again = await req('PUT', '/api/admin/integrations', { smtpPass: '', smtpUser: 'me@gmail.com' });
+  assert.equal(again.body.smtpPass.set, true, 'empty secret keeps the saved one');
+  assert.ok(!JSON.stringify((await req('GET', '/api/admin/integrations')).body).includes('efgh'));
+  assert.equal((await req('PUT', '/api/admin/integrations', { ownerPhone: '12345' })).status, 400);
+  assert.equal((await fetch(`${base}/api/admin/integrations`)).status, 401);
+});

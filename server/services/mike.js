@@ -9,7 +9,8 @@ const config = require('../config');
 const models = require('../models');
 
 let client = null;
-const getClient = () => (client ||= new Anthropic());
+const getClient = () => (client ||= new Anthropic(config.ai.key ? { apiKey: config.ai.key } : {}));
+const resetClient = () => { client = null; };
 
 function portfolioContext() {
   const p = models.publicPortfolio();
@@ -94,4 +95,4 @@ async function reply(history) {
   }
 }
 
-module.exports = { reply, systemPrompt };
+module.exports = { reply, systemPrompt, resetClient };

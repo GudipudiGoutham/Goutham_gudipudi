@@ -12,6 +12,7 @@ const sms = require('../services/sms');
 const notify = require('../services/notify');
 const jobs = require('../services/jobs');
 const publisher = require('../services/publish');
+const integrations = require('../services/integrations');
 const scheduling = require('../services/scheduling');
 const { requireAdmin } = require('../middleware/auth');
 const { escapeHtml, clip, asyncH } = require('../lib/util');
@@ -246,6 +247,10 @@ router.post('/notifications/test', asyncH(async (req, res) => {
   if (channel === 'digest') { await jobs.sendDailyDigest(); return res.json({ ok: true }); }
   res.status(400).json({ error: 'channel must be sms, email or digest' });
 }));
+
+// ---------- Email / SMS / AI keys (secrets never returned)
+router.get('/integrations', (req, res) => res.json(integrations.view()));
+router.put('/integrations', (req, res) => res.json(integrations.save(req.body)));
 
 // ---------- Publish to GitHub Pages
 router.get('/publish', (req, res) => res.json(publisher.status()));

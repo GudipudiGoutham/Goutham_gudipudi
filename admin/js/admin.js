@@ -149,10 +149,10 @@
           ${!o.today.meetings.length && !o.today.tasks.length ? '<div class="empty">Nothing planned today. <a href="#planner" style="color:var(--accent)">Add a task →</a></div>' : ''}
         </div>
         <div class="card"><h2>🔌 Integrations</h2>
-          ${integ(o.integrations.email, 'Email (SMTP)', 'Set SMTP_* in .env')}
-          ${integ(!!o.integrations.ownerEmail, `Owner inbox ${o.integrations.ownerEmail ? `· ${esc(o.integrations.ownerEmail)}` : ''}`, 'Set OWNER_EMAIL')}
-          ${integ(o.integrations.sms, `SMS / WhatsApp alerts ${o.integrations.ownerPhone ? `· ${esc(o.integrations.ownerPhone)}` : ''}`, 'Set TWILIO_* + OWNER_PHONE')}
-          ${integ(o.integrations.ai, 'Mike AI (Claude)', 'Set ANTHROPIC_API_KEY — offline mode active')}
+          ${integ(o.integrations.email, 'Email (SMTP)', 'Add in Settings → keys')}
+          ${integ(!!o.integrations.ownerEmail, `Owner inbox ${o.integrations.ownerEmail ? `· ${esc(o.integrations.ownerEmail)}` : ''}`, 'Add in Settings → keys')}
+          ${integ(o.integrations.sms, `SMS / WhatsApp alerts ${o.integrations.ownerPhone ? `· ${esc(o.integrations.ownerPhone)}` : ''}`, 'Add in Settings → keys')}
+          ${integ(o.integrations.ai, 'Mike AI (Claude)', 'Add in Settings → keys (offline mode now)')}
           <div class="row" style="margin-top:14px"><button class="btn btn-ghost btn-sm" data-test="email">Send test email</button><button class="btn btn-ghost btn-sm" data-test="sms">Send test SMS</button><button class="btn btn-ghost btn-sm" data-test="digest">Send today's digest</button></div>
           <p class="muted" style="margin-top:10px">Timezone: ${esc(o.timezone)}</p>
         </div>
@@ -457,7 +457,7 @@
   };
 
   views.settings = async () => {
-    const [s, log] = await Promise.all([api('/admin/settings'), api('/admin/notifications')]);
+    const [s, log, ig] = await Promise.all([api('/admin/settings'), api('/admin/notifications'), api('/admin/integrations')]);
     setActions('<button class="btn btn-primary btn-sm" form="setForm" type="submit">Save settings</button>');
     const n = s.notifications;
     const chk = (name, val, label) => `<label class="check"><input type="checkbox" name="${name}"${val ? ' checked' : ''}> ${label}</label>`;
@@ -483,7 +483,39 @@
         <label class="full">Greeting<textarea name="mikeGreeting" rows="2">${esc(s.mike.greeting)}</textarea></label>
         <label class="full">Extra instructions for Mike <small class="muted">(e.g. "Mention I'm open to remote roles", "Preferred contact is email")</small><textarea name="mikeExtra" rows="4">${esc(s.mike.extraInstructions)}</textarea></label>
       </div></div></form>
+      <form class="card" id="intForm" autocomplete="off"><h2>🔑 Email, SMS &amp; AI keys</h2>
+        <p class="muted" style="margin-bottom:14px">Paste your keys here — no server editing needed. They're stored only on your server and never shown again in full. Leave a secret box empty to keep the current value.</p>
+        <div class="form-grid">
+          <label>Where to send notifications (your email)<input name="ownerEmail" type="email" value="${esc(ig.ownerEmail)}" placeholder="you@gmail.com"></label>
+          <label>Your mobile for SMS alerts<input name="ownerPhone" value="${esc(ig.ownerPhone)}" placeholder="+19285551234"></label>
+          <div class="full"><h3 style="font-size:14px;margin:6px 0 2px">📧 Email (Gmail)</h3><small class="muted">Google Account → Security → 2-Step Verification → <b>App passwords</b> → create one and paste it below.</small></div>
+          <label>Gmail address (sends the emails)<input name="smtpUser" value="${esc(ig.smtpUser)}" placeholder="you@gmail.com"></label>
+          <label>Gmail App Password ${ig.smtpPass.set ? `<small class="muted">saved ${esc(ig.smtpPass.hint)}</small>` : ''}<input name="smtpPass" type="password" placeholder="${ig.smtpPass.set ? 'leave empty to keep' : '16-character app password'}" autocomplete="new-password"></label>
+          <label>SMTP server<input name="smtpHost" value="${esc(ig.smtpHost || 'smtp.gmail.com')}"></label>
+          <label>Port<input name="smtpPort" type="number" value="${esc(ig.smtpUser ? ig.smtpPort : 465)}"></label>
+          <label class="check"><input type="checkbox" name="smtpSecure"${ig.smtpSecure || !ig.smtpUser ? ' checked' : ''}> Use SSL (port 465)</label>
+          <label>“From” name<input name="mailFrom" value="${esc(ig.mailFrom)}" placeholder="Goutham Gudipudi &lt;you@gmail.com&gt;"></label>
+          <div class="full"><h3 style="font-size:14px;margin:6px 0 2px">📱 SMS / WhatsApp (Twilio)</h3><small class="muted">console.twilio.com → copy Account SID, Auth Token and your Twilio phone number.</small></div>
+          <label>Account SID<input name="twilioSid" value="${esc(ig.twilioSid)}" placeholder="AC…"></label>
+          <label>Auth Token ${ig.twilioToken.set ? `<small class="muted">saved ${esc(ig.twilioToken.hint)}</small>` : ''}<input name="twilioToken" type="password" placeholder="${ig.twilioToken.set ? 'leave empty to keep' : 'auth token'}" autocomplete="new-password"></label>
+          <label>Twilio number<input name="twilioFrom" value="${esc(ig.twilioFrom)}" placeholder="+1…"></label>
+          <label class="check"><input type="checkbox" name="twilioWhatsapp"${ig.twilioWhatsapp ? ' checked' : ''}> Send alerts on WhatsApp instead of SMS</label>
+          <div class="full"><h3 style="font-size:14px;margin:6px 0 2px">🤖 Mike AI (Claude)</h3><small class="muted">console.anthropic.com → API keys → create key. Without it Mike uses simple built-in answers.</small></div>
+          <label class="full">Anthropic API key ${ig.anthropicKey.set ? `<small class="muted">saved ${esc(ig.anthropicKey.hint)}</small>` : ''}<input name="anthropicKey" type="password" placeholder="${ig.anthropicKey.set ? 'leave empty to keep' : 'sk-ant-…'}" autocomplete="new-password"></label>
+        </div>
+        <div class="row" style="margin-top:16px"><span class="spacer"></span><button class="btn btn-primary" type="submit">Save keys</button></div>
+        <p class="muted" style="margin-top:8px">After saving, use <b>Dashboard → Send test email / Send test SMS</b> to check.</p>
+      </form>
       <div class="card"><h2>📜 Notification log</h2>${log.length ? `<div class="table-wrap"><table><thead><tr><th>When</th><th>Type</th><th>Channel</th><th>Summary</th><th>Result</th></tr></thead><tbody>${log.slice(0, 50).map((l) => `<tr><td>${fmtAgo(l.createdAt)}</td><td>${esc(l.kind)}</td><td>${esc(l.channel)}</td><td>${esc(l.summary)}</td><td><span class="badge ${l.ok ? 'replied' : 'cancelled'}">${l.ok ? 'sent' : l.skipped ? 'not configured' : 'failed'}</span></td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">No notifications sent yet.</div>'}</div>`;
+    $('#intForm').smtpSecure.addEventListener('change', (e) => { $('#intForm').smtpPort.value = e.target.checked ? 465 : 587; });
+    $('#intForm').addEventListener('submit', async (e) => {
+      e.preventDefault(); const f = e.currentTarget;
+      const body = {};
+      ['ownerEmail', 'ownerPhone', 'smtpHost', 'smtpPort', 'smtpUser', 'smtpPass', 'mailFrom', 'twilioSid', 'twilioToken', 'twilioFrom', 'anthropicKey'].forEach((k) => { body[k] = f.elements[k].value; });
+      body.smtpSecure = f.smtpSecure.checked; body.twilioWhatsapp = f.twilioWhatsapp.checked;
+      if (body.smtpUser && !body.mailFrom) body.mailFrom = body.smtpUser;
+      try { await send('PUT', '/admin/integrations', body); toast('Keys saved ✓ — active now'); views.settings(); } catch (er) { fail(er); }
+    });
     $('#setForm').addEventListener('submit', async (e) => {
       e.preventDefault(); const f = e.currentTarget;
       const showSections = Object.fromEntries(Object.keys(s.showSections).map((k) => [k, f[`sec_${k}`].checked]));

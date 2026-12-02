@@ -48,4 +48,6 @@ async function send({ to, subject, html, text, replyTo, attachments }) {
   }
 }
 
-module.exports = { send, layout, configured };
+const reset = () => { transport = null; };
+
+module.exports = { send, layout, configured, reset };

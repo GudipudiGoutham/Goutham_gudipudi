@@ -12,6 +12,21 @@
 
 ---
 
+## ⚡ Easiest path: no terminal at all
+
+1. **Get your address first:** at **https://www.duckdns.org**, sign in with GitHub and create a name, e.g. `goutham-gudipudi`. Leave the IP empty for now.
+2. **Create the Oracle server** as in Step 1 below. Before you click **Create**:
+   - Click **Show advanced options → Management → Initialization script → Paste cloud-init script**.
+   - Paste the contents of [`deploy/oracle-user-data.sh`](oracle-user-data.sh), after changing its four values (address, email, password, admin link).
+3. **Open the ports**, as in Step 1.3 below.
+4. **Point the address at the server:** copy the server's **Public IP**, paste it into DuckDNS and click **update ip**.
+5. **Wait about 10–15 minutes**, then open `https://your-name.duckdns.org`. Your admin portal is at `https://your-name.duckdns.org/<your ADMIN_PATH>`.
+6. In the admin portal, open **Settings → 🔑 Email, SMS & AI keys** and paste your Gmail App Password, Twilio and Claude keys. They take effect immediately, with no restart. Then change your password in **Account**, because the one in the initialization script is visible in the Oracle console.
+
+If the site isn't up after 20 minutes, use Steps 3–4 below. To see what happened, run `sudo cat /var/log/portfolio-setup.log` on the server.
+
+---
+
 ## Step 1: Create the free server (Oracle Cloud)
 
 1. Sign up at **https://www.oracle.com/cloud/free/**.
@@ -88,6 +103,8 @@ Password: ••••••••••••••••
 **Save the admin link and password** somewhere safe, such as a password manager. The admin link is private and is not shown anywhere on the website. After logging in, change the password in **Admin → Account**.
 
 ## Step 5: Turn on email, phone alerts and Mike
+
+> **Easier:** paste these in the admin portal under **Settings → 🔑 Email, SMS & AI keys**. Editing the file below is only needed if you prefer it.
 
 Open the settings file on the server:
 
