@@ -9,7 +9,11 @@ const ROOT = path.join(__dirname, '..');
 const config = {
   env: process.env.NODE_ENV || 'development',
   port: Number(process.env.PORT) || 3000,
-  siteUrl: (process.env.SITE_URL || `http://localhost:${process.env.PORT || 3000}`).replace(/\/$/, ''),
+  // Render sets RENDER_EXTERNAL_URL automatically.
+  siteUrl: (process.env.SITE_URL || process.env.RENDER_EXTERNAL_URL || `http://localhost:${process.env.PORT || 3000}`).replace(/\/$/, ''),
+  // Optional MongoDB (e.g. free MongoDB Atlas). When set, all data and uploads are
+  // stored there instead of the local data/ and uploads/ folders.
+  mongoUri: process.env.MONGODB_URI || '',
 
   // Admin portal lives on its own path. Change ADMIN_PATH to something private
   // (e.g. /studio-8f3k) so visitors never stumble onto it.

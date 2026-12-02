@@ -154,7 +154,7 @@ test('publish snapshot rewrites uploaded files for GitHub Pages', async () => {
   assert.equal(snapshot.meetingsEnabled, false);
   assert.match(snapshot.contactEndpoint, /^https:\/\/formsubmit\.co\/ajax\//);
   assert.equal(snapshot.profile.passwordHash, undefined);
-  const { missing } = publisher.collectFiles();
+  const { missing } = await publisher.collectFiles();
   assert.deepEqual(missing.sort(), ['123-abc.png', '9-cv.pdf']);
 });
 

@@ -120,6 +120,8 @@ Without a key, Mike still works in a simpler keyword-based offline mode.
 
 ## 5. Deploy
 
+> **⭐ Full version for $0, no credit card:** [deploy/FREE-RENDER.md](deploy/FREE-RENDER.md) uses Render's free plan (sign in with GitHub) and MongoDB Atlas free (sign in with Google). That gives you the client site and the private admin portal, with messages, replies, appointments and the to-do planner, all saved in the free database. Setup takes about 15 minutes.
+
 ### Quick free preview on GitHub Pages (no server)
 `public/` also works as plain static files. On GitHub Pages it reads `public/data/portfolio.json` instead of the API, and the root `index.html` redirects visitors to `public/`.
 - Turn it on in **Settings → Pages → Build and deployment → Source: Deploy from a branch → `main` / `(root)`**. The site is then at `https://<user>.github.io/<repo>/`.

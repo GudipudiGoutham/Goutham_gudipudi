@@ -11,7 +11,7 @@
 const models = require('./models');
 
 function seedIfEmpty(force = false) {
-  const hasContent = Object.keys(models.CONTENT_SECTIONS).some((k) => models.content[k].all().length) || models.profile.get().updatedAt;
+  const hasContent = Object.keys(models.CONTENT_SECTIONS).some((k) => models.content[k].all().length) || require('./db').has('profile');
   if (hasContent && !force) return false;
   if (force) for (const k of Object.keys(models.CONTENT_SECTIONS)) models.content[k].replaceAll([]);
 
