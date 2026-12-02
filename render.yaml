@@ -30,7 +30,7 @@ services:
       - key: SITE_URL
         sync: false
       - key: TIMEZONE
-        value: Asia/Kolkata
+        value: America/Phoenix
       - key: OWNER_EMAIL
         sync: false
       - key: OWNER_PHONE
