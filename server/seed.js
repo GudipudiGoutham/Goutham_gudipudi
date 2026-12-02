@@ -29,7 +29,8 @@ function seedIfEmpty(force = false) {
     phone: '',
     yearsExperience: '1+',
     availableForWork: true,
-    socials: { github: 'https://github.com/GudipudiGoutham', linkedin: '', twitter: '', website: '' },
+    socials: { github: 'https://github.com/GudipudiGoutham', linkedin: 'https://www.linkedin.com/in/gouthamgudipudi/', twitter: '', website: '' },
+    resumeUrl: 'assets/Goutham_Gudipudi_Data_Engineer.pdf',
   });
 
   models.settings.set({
@@ -108,10 +109,10 @@ function seedIfEmpty(force = false) {
   add('skills', Object.entries(skillGroups).flatMap(([category, names]) => names.map((name) => ({ name, category, level: '', order: order++ }))));
 
   add('certifications', [
-    { name: 'Certified Python Developer', issuer: 'Python Institute' },
-    { name: 'Oracle Database SQL Certified Associate (1Z0-071)', issuer: 'Oracle' },
-    { name: 'Deep Learning', issuer: 'NPTEL' },
-    { name: 'Programming in Java', issuer: 'NPTEL' },
+    { name: 'Certified Python Developer', issuer: 'Python Institute', credentialUrl: 'https://verify.openedg.org/?id=Wu6y.baPF.Q1x5' },
+    { name: 'Oracle Database SQL Certified Associate (1Z0-071)', issuer: 'Oracle', credentialUrl: 'https://catalog-education.oracle.com/ords/certview/sharebadge?id=E3A495DAC94485C6A53345D037B5803291074E5C25E75A7BE2EF28FD0E1291A6' },
+    { name: 'Deep Learning', issuer: 'NPTEL', credentialUrl: 'https://archive.nptel.ac.in/noc/Ecertificate/?q=NPTEL22CS124S6434294710049323' },
+    { name: 'Programming in Java', issuer: 'NPTEL', credentialUrl: 'https://archive.nptel.ac.in/noc/Ecertificate/?q=NPTEL21CS56S2354121903133757' },
   ]);
 
   // The resume lists no projects; this site itself is a real one. Add more from Admin → Projects.
