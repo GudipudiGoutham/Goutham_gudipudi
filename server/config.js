@@ -49,6 +49,15 @@ const config = {
     whatsapp: bool(process.env.TWILIO_WHATSAPP, false),
   },
 
+  // "Publish to GitHub Pages" (admin portal). Token: fine-grained PAT with
+  // Contents: Read and write on this one repository.
+  github: {
+    token: process.env.GITHUB_TOKEN || '',
+    repo: process.env.GITHUB_REPO || 'GudipudiGoutham/Goutham_gudipudi',
+    branch: process.env.GITHUB_BRANCH || 'main',
+    pagesUrl: process.env.GITHUB_PAGES_URL || 'https://gudipudigoutham.github.io/Goutham_gudipudi/',
+  },
+
   ai: {
     model: process.env.MIKE_MODEL || 'claude-opus-5-5',
     enabled: Boolean(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN),

@@ -9,7 +9,7 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'portfolio-test-'));
 Object.assign(process.env, {
   DATA_DIR: path.join(tmp, 'data'), UPLOAD_DIR: path.join(tmp, 'uploads'),
   ADMIN_EMAIL: 'admin@test.dev', ADMIN_PASSWORD: 'Sup3rSecretPass', JWT_SECRET: 'x'.repeat(40),
-  ANTHROPIC_API_KEY: '', ANTHROPIC_AUTH_TOKEN: '', SMTP_HOST: '', TWILIO_ACCOUNT_SID: '', TIMEZONE: 'UTC', ADMIN_PATH: 'secret-admin',
+  ANTHROPIC_API_KEY: '', ANTHROPIC_AUTH_TOKEN: '', GITHUB_TOKEN: '', SMTP_HOST: '', TWILIO_ACCOUNT_SID: '', TIMEZONE: 'UTC', ADMIN_PATH: 'secret-admin',
 });
 
 const { app } = require('../server/index');
@@ -140,4 +140,25 @@ test('changing the password signs out old sessions', async () => {
   assert.equal(r.status, 200);
   const res = await fetch(`${base}/api/admin/overview`, { headers: { Cookie: old } });
   assert.equal(res.status, 401);
+});
+
+test('publish snapshot rewrites uploaded files for GitHub Pages', async () => {
+  const publisher = require('../server/services/publish');
+  const login = await req('POST', '/api/auth/login', { email: 'admin@test.dev', password: 'An0therGoodPass' });
+  cookie = login.headers.get('set-cookie').split(';')[0];
+  await req('PUT', '/api/admin/profile', { avatar: '/uploads/123-abc.png', resumeUrl: '/uploads/9-cv.pdf' });
+  const { snapshot, assets } = publisher.buildSnapshot();
+  assert.equal(snapshot.profile.avatar, 'assets/uploads/123-abc.png');
+  assert.equal(snapshot.profile.resumeUrl, 'assets/uploads/9-cv.pdf');
+  assert.deepEqual(assets.sort(), ['123-abc.png', '9-cv.pdf']);
+  assert.equal(snapshot.meetingsEnabled, false);
+  assert.match(snapshot.contactEndpoint, /^https:\/\/formsubmit\.co\/ajax\//);
+  assert.equal(snapshot.profile.passwordHash, undefined);
+  const { missing } = publisher.collectFiles();
+  assert.deepEqual(missing.sort(), ['123-abc.png', '9-cv.pdf']);
+});
+
+test('publish status endpoint is admin-only', async () => {
+  const anon = await fetch(`${base}/api/admin/publish`);
+  assert.equal(anon.status, 401);
 });

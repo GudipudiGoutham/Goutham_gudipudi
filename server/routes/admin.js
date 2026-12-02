@@ -11,6 +11,7 @@ const mailer = require('../services/mailer');
 const sms = require('../services/sms');
 const notify = require('../services/notify');
 const jobs = require('../services/jobs');
+const publisher = require('../services/publish');
 const scheduling = require('../services/scheduling');
 const { requireAdmin } = require('../middleware/auth');
 const { escapeHtml, clip, asyncH } = require('../lib/util');
@@ -245,6 +246,10 @@ router.post('/notifications/test', asyncH(async (req, res) => {
   if (channel === 'digest') { await jobs.sendDailyDigest(); return res.json({ ok: true }); }
   res.status(400).json({ error: 'channel must be sms, email or digest' });
 }));
+
+// ---------- Publish to GitHub Pages
+router.get('/publish', (req, res) => res.json(publisher.status()));
+router.post('/publish', asyncH(async (req, res) => res.json(await publisher.publish())));
 
 // ---------- Backup / restore
 router.get('/backup', (req, res) => {

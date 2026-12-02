@@ -527,8 +527,60 @@
     };
   };
 
+  views.publish = async () => {
+    setActions('');
+    const st = await api('/admin/publish');
+    view.innerHTML = `
+      <div class="card"><h2>🌍 Publish to GitHub Pages</h2>
+        <p class="muted">Copies everything you've edited here — text, profile picture, logos, project images and your resume — to your free GitHub Pages site. It goes live about 1 minute after publishing.</p>
+        <div class="row" style="margin:16px 0"><span><span class="status-dot ${st.configured ? 'on' : 'off'}"></span> ${st.configured ? `Connected to <b>${esc(st.repo)}</b> (${esc(st.branch)})` : 'GitHub not connected — publishing will save the files on this computer instead'}</span></div>
+        <div class="row">
+          <button class="btn btn-primary" id="publishBtn">🚀 Publish now</button>
+          ${st.pagesUrl ? `<a class="btn btn-ghost" href="${esc(st.pagesUrl)}" target="_blank" rel="noopener">Open live site ↗</a>` : ''}
+        </div>
+        <div id="publishResult" style="margin-top:16px"></div>
+        <p class="muted" style="margin-top:14px">${st.lastPublishedAt ? `Last published ${fmtAgo(st.lastPublishedAt)}${st.lastCommitUrl ? ` · <a href="${esc(st.lastCommitUrl)}" target="_blank" rel="noopener" style="color:var(--accent)">view commit</a>` : ''}` : 'Not published from here yet.'}
+        ${st.lastError ? `<br><span style="color:var(--err)">Last error: ${esc(st.lastError)}</span>` : ''}</p>
+      </div>
+      <div class="card"><h2>What's different on GitHub Pages</h2>
+        <p class="muted">GitHub Pages only hosts files, so these need the full server version and are hidden there: meeting booking, SMS alerts, this admin portal and the Claude-powered Mike. The contact form still emails you (via FormSubmit), and Mike answers with built-in replies.</p>
+      </div>
+      ${st.configured ? '' : `<div class="card"><h2>🔑 Connect GitHub (one time, about 3 minutes)</h2>
+        <ol style="padding-left:20px;line-height:1.9">
+          <li>On GitHub, open <b>Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token</b>.</li>
+          <li>Name it <code>portfolio-publish</code> and pick an expiry (for example, 1 year).</li>
+          <li><b>Repository access:</b> Only select repositories → <b>${esc(st.repo)}</b>.</li>
+          <li><b>Permissions → Repository permissions → Contents:</b> Read and write.</li>
+          <li>Click <b>Generate token</b> and copy it.</li>
+          <li>Open the <code>.env</code> file in the project folder and set <code>GITHUB_TOKEN=</code> to the token. Then stop the site (Ctrl + C) and run <code>npm start</code> again.</li>
+        </ol>
+        <p class="muted">The token stays on your computer in <code>.env</code>, which is never uploaded to GitHub.</p></div>`}`;
+    $('#publishBtn').onclick = async (e) => {
+      const btn = e.currentTarget; btn.disabled = true; btn.textContent = 'Publishing…';
+      const box = $('#publishResult');
+      try {
+        const r = await send('POST', '/admin/publish');
+        const miss = r.missing?.length ? `<br><span style="color:var(--warn)">Skipped missing files: ${esc(r.missing.join(', '))}</span>` : '';
+        if (r.mode === 'github') {
+          box.innerHTML = r.changed
+            ? `<div class="reply-log">✅ Published! Your live site updates in about 1 minute.<br><a href="${esc(r.commitUrl)}" target="_blank" rel="noopener" style="color:var(--accent)">View on GitHub</a> · <a href="${esc(r.pagesUrl)}" target="_blank" rel="noopener" style="color:var(--accent)">Open live site</a>${miss}</div>`
+            : `<div class="reply-log">ℹ Nothing changed since the last publish — the live site is already up to date.${miss}</div>`;
+          toast(r.changed ? 'Published ✓' : 'Already up to date');
+          const html = box.innerHTML;
+          await views.publish();
+          $('#publishResult').innerHTML = html;
+          return;
+        } else {
+          box.innerHTML = `<div class="reply-log">💾 Saved ${r.files.length} file(s) into this project folder:<br><code>${r.files.map(esc).join('<br>')}</code><br><br>Upload them to GitHub to go live (GitHub Desktop: Commit → Push), or connect GitHub below to make this one click.${miss}</div>`;
+          toast('Files saved locally');
+        }
+      } catch (er) { box.innerHTML = `<div class="reply-log" style="border-color:var(--err)">❌ ${esc(er.message)}</div>`; fail(er); }
+      btn.disabled = false; btn.textContent = '🚀 Publish now';
+    };
+  };
+
   // ---------- router
-  const TITLES = { dashboard: 'Dashboard', profile: 'Profile & About', media: 'Media library', inbox: 'Inbox', meetings: 'Meetings', availability: 'Meeting availability', planner: 'Daily planner', chats: 'Mike conversations', settings: 'Settings & automation', account: 'Account & backup' };
+  const TITLES = { dashboard: 'Dashboard', profile: 'Profile & About', media: 'Media library', inbox: 'Inbox', meetings: 'Meetings', availability: 'Meeting availability', planner: 'Daily planner', chats: 'Mike conversations', settings: 'Settings & automation', publish: 'Publish to GitHub Pages', account: 'Account & backup' };
   async function route() {
     const hash = location.hash.slice(1) || 'dashboard';
     const [name, arg] = hash.split('/');

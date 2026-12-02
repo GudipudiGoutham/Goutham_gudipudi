@@ -6,7 +6,7 @@
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const safeUrl = (u) => { const s = String(u || '').trim(); return /^(https?:\/\/|\/(?!\/)|mailto:|tel:)/i.test(s) ? esc(s) : ''; };
+  const safeUrl = (u) => { const s = String(u || '').trim(); return /^(https?:\/\/|\/(?!\/)|mailto:|tel:|assets\/)/i.test(s) ? esc(s) : ''; };
   const initials = (s) => String(s || '?').split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
   const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const ym = (v) => { if (!v) return ''; const [y, m] = String(v).split('-'); return m ? `${MONTHS[Number(m) - 1] || ''} ${y}` : y; };
