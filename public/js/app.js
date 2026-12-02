@@ -1,6 +1,11 @@
 /* Public portfolio: renders everything from /api/portfolio and live-updates via SSE.
    Static mode (e.g. GitHub Pages, no server): falls back to data/portfolio.json,
    sends the contact form through the configured form service, and hides booking. */
+// Copies of this page on static hosts (GitHub Pages) forward to the live site, so every
+// visitor uses the real backend: contact form → admin inbox, bookings, Mike.
+const LIVE_SITE = 'https://goutham-gudipudi.onrender.com';
+if (/\.github\.io$/i.test(location.hostname)) location.replace(LIVE_SITE + '/' + location.hash);
+
 (() => {
   'use strict';
   const $ = (s, r = document) => r.querySelector(s);
