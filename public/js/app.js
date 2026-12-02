@@ -66,7 +66,9 @@
     $('#factYears').textContent = p.yearsExperience ? `${p.yearsExperience} years` : '—';
     $('#factCerts').textContent = data.certifications.length || '—';
     $('#statYears').textContent = p.yearsExperience || data.experience.length || '—';
-    $('#statProjects').textContent = data.projects.length ? `${data.projects.length}+` : '—';
+    const fewProjects = data.projects.length < 3 && data.certifications.length > data.projects.length;
+    $('#statProjects').textContent = fewProjects ? data.certifications.length : (data.projects.length ? `${data.projects.length}+` : '—');
+    $('#statProjects').nextElementSibling.textContent = fewProjects ? 'Certifications' : 'Projects shipped';
 
     const em = $('#ciEmail'); em.textContent = p.email || '—'; em.href = p.email ? `mailto:${p.email}` : '#';
     const ph = $('#ciPhone'); ph.textContent = p.phone || ''; ph.href = p.phone ? `tel:${p.phone.replace(/\s/g, '')}` : '#';
