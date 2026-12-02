@@ -20,7 +20,34 @@
     </label>
     <button class="btn btn-primary btn-block" type="submit" id="loginBtn">Sign in</button>
     <p class="form-error" id="loginError" role="alert"></p>
+    <button type="button" class="link-btn" id="showForgot">Forgot email or password?</button>
     <a class="back-link" href="/">← Back to website</a>
+  </form>
+
+  <!-- Step 1: ask for email or phone -->
+  <form class="login-card hidden" id="forgotForm" novalidate>
+    <div class="login-logo">🔑</div>
+    <h1>Forgot email or password?</h1>
+    <p class="muted">Enter your admin email <b>or</b> your mobile number. We'll send a 6-digit code to your email and phone. The message also shows your login email.</p>
+    <label>Email or mobile number<input name="identifier" required autocomplete="username" placeholder="you@gmail.com or +1 928…"></label>
+    <button class="btn btn-primary btn-block" type="submit" id="forgotBtn">Send code</button>
+    <p class="form-error" id="forgotError" role="alert"></p>
+    <button type="button" class="link-btn" data-back>← Back to sign in</button>
+  </form>
+
+  <!-- Step 2: code + new password -->
+  <form class="login-card hidden" id="resetForm" novalidate>
+    <div class="login-logo">✉️</div>
+    <h1>Check your email &amp; phone</h1>
+    <p class="muted" id="sentInfo">Enter the 6-digit code we sent you.</p>
+    <label>6-digit code<input name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required placeholder="123456" class="code-input"></label>
+    <label>New password <small class="muted">(10+ characters, letters and numbers)</small>
+      <span class="pw-wrap"><input type="password" name="newPassword" required autocomplete="new-password"><button type="button" class="pw-toggle" data-toggle="newPassword">Show</button></span>
+    </label>
+    <label>Confirm new password<input type="password" name="confirm" required autocomplete="new-password"></label>
+    <button class="btn btn-primary btn-block" type="submit" id="resetBtn">Reset password &amp; sign in</button>
+    <p class="form-error" id="resetError" role="alert"></p>
+    <div class="row-links"><button type="button" class="link-btn" id="resend">Send a new code</button><button type="button" class="link-btn" data-back>Back to sign in</button></div>
   </form>
   <script src="js/login.js"></script>
 </body>

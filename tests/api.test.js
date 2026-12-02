@@ -220,3 +220,82 @@ test('replies are sent through Brevo when configured (works where SMTP is blocke
     mock.close();
   }
 });
+
+test('forgot password: code by email/phone, reset, and safety limits', async () => {
+  const mailer = require('../server/services/mailer');
+  const config = require('../server/config');
+  const sms = require('../server/services/sms');
+  const sent = [];
+  const realSend = mailer.send, realSms = sms.notifyOwner;
+  mailer.send = async (m) => { sent.push(m); return { ok: true }; };
+  sms.notifyOwner = async (text) => { sent.push({ sms: text }); return { ok: true }; };
+  config.ownerPhone = '+19285550123';
+  const codeFrom = () => sent.filter((m) => m.subject).at(-1).subject.match(/(\d{6})/)[1];
+  let skew = 0; // simulated time passing, so the 30-second resend cooldown is satisfied
+  const wait30s = () => { skew += 31000; const now = Date.now; Date.now = () => now() + skew; return () => { Date.now = now; }; };
+  try {
+    // Unknown identifier: same generic answer, nothing sent
+    const unknown = await req('POST', '/api/auth/forgot', { identifier: 'stranger@evil.com' });
+    assert.equal(unknown.status, 200);
+    assert.equal(unknown.body.sentTo, undefined);
+    assert.equal(sent.length, 0);
+
+    // By phone number (forgot the email): code goes to email AND phone, and includes the login email
+    const byPhone = await req('POST', '/api/auth/forgot', { identifier: '(928) 555-0123' });
+    assert.equal(byPhone.status, 200);
+    assert.ok(byPhone.body.sentTo.some((x) => x.includes('@')) && byPhone.body.sentTo.some((x) => x.endsWith('0123')));
+    const emailMsg = sent.find((m) => m.subject);
+    assert.match(emailMsg.html, /admin@test\.dev/);
+    assert.match(sent.find((m) => m.sms).sms, /Login email: admin@test\.dev/);
+    const code = codeFrom();
+
+    // Weak password and wrong code are rejected
+    assert.equal((await req('POST', '/api/auth/reset', { code, newPassword: 'short' })).status, 400);
+    const wrong = await req('POST', '/api/auth/reset', { code: code === '000000' ? '111111' : '000000', newPassword: 'BrandNewPass99' });
+    assert.match(wrong.body.error, /Wrong code/);
+
+    // Correct code resets the password, signs in, and cannot be reused
+    const ok = await req('POST', '/api/auth/reset', { code, newPassword: 'BrandNewPass99' });
+    assert.equal(ok.status, 200);
+    assert.equal(ok.body.email, 'admin@test.dev');
+    cookie = ok.headers.get('set-cookie').split(';')[0];
+    assert.equal((await req('GET', '/api/admin/overview')).status, 200);
+    assert.match((await req('POST', '/api/auth/reset', { code, newPassword: 'BrandNewPass99' })).body.error, /expired|already used/);
+    assert.equal((await req('POST', '/api/auth/login', { email: 'admin@test.dev', password: 'BrandNewPass99' })).status, 200);
+
+    // Five wrong guesses lock the code
+    let restore = wait30s();
+    await req('POST', '/api/auth/forgot', { identifier: 'admin@test.dev' });
+    restore();
+    const good = codeFrom();
+    const bad = good === '999999' ? '888888' : '999999';
+    for (let i = 0; i < 5; i++) await req('POST', '/api/auth/reset', { code: bad, newPassword: 'BrandNewPass99' });
+    assert.match((await req('POST', '/api/auth/reset', { code: good, newPassword: 'BrandNewPass99' })).body.error, /Too many wrong codes/);
+
+    // Codes expire after 10 minutes
+    restore = wait30s();
+    await req('POST', '/api/auth/forgot', { identifier: 'admin@test.dev' });
+    restore();
+    const late = codeFrom();
+    const now = Date.now; Date.now = () => now() + skew + 15 * 60 * 1000;
+    try { assert.match((await req('POST', '/api/auth/reset', { code: late, newPassword: 'BrandNewPass99' })).body.error, /expired/); } finally { Date.now = now; }
+
+    // Nothing configured → clear message with the backup option
+    mailer.send = async () => ({ ok: false, skipped: true });
+    sms.notifyOwner = async () => ({ ok: false, skipped: true });
+    restore = wait30s();
+    const none = await req('POST', '/api/auth/forgot', { identifier: 'admin@test.dev' });
+    restore();
+    assert.equal(none.status, 503);
+    assert.match(none.body.error, /ADMIN_RESET_PASSWORD/);
+  } finally {
+    mailer.send = realSend; sms.notifyOwner = realSms;
+  }
+});
+
+test('backup reset: ADMIN_RESET_PASSWORD on startup resets the password', async () => {
+  const auth = require('../server/middleware/auth');
+  process.env.ADMIN_RESET_PASSWORD = 'RecoveredPass2026';
+  try { auth.ensureAdmin(); } finally { delete process.env.ADMIN_RESET_PASSWORD; }
+  assert.equal((await req('POST', '/api/auth/login', { email: 'admin@test.dev', password: 'RecoveredPass2026' })).status, 200);
+});

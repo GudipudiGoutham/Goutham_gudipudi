@@ -74,6 +74,20 @@ That's it. Client messages, bookings and chats now appear in your admin portal, 
 - **Storage:** the free database holds 512 MB, which is plenty for text, messages and a few dozen photos. Keep images under about 1 MB each.
 - **Backups:** download one from time to time in **Admin → Account → Download backup**.
 
+## Forgot your admin email or password?
+
+1. On the admin login page, click **Forgot email or password?**
+2. Enter your email **or** your mobile number and click **Send code**.
+3. You get a **6-digit code** by email, and by SMS if Twilio is set up. The message also tells you your login email.
+4. Enter the code and a new password. You're signed in, and every other device is signed out.
+
+The code expires after 10 minutes and locks after 5 wrong tries.
+
+**Backup option**, if email and SMS aren't working:
+1. In Render, open your service → **Environment** → add `ADMIN_RESET_PASSWORD` = a new password (10+ characters) → **Save**.
+2. Wait for the restart, then log in with that password and the `ADMIN_EMAIL` address.
+3. **Delete the `ADMIN_RESET_PASSWORD` variable afterwards.** While it's set, the password is reset on every restart.
+
 ## Troubleshooting
 
 | Problem | Fix |
