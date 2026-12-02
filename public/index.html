@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Portfolio</title>
+  <meta name="description" content="Personal portfolio">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="bg-orbs" aria-hidden="true"><span></span><span></span><span></span></div>
+
+  <header class="nav" id="nav">
+    <div class="container nav-inner">
+      <a href="#top" class="brand" id="brand"><span class="brand-mark">G</span><span class="brand-name">Portfolio</span></a>
+      <nav class="nav-links" id="navLinks" aria-label="Main">
+        <a href="#about" data-sec="about">About</a>
+        <a href="#experience" data-sec="experience">Experience</a>
+        <a href="#education" data-sec="education">Education</a>
+        <a href="#skills" data-sec="skills">Skills</a>
+        <a href="#certifications" data-sec="certifications">Certifications</a>
+        <a href="#projects" data-sec="projects">Projects</a>
+        <a href="#meet" data-sec="meetings">Book a call</a>
+        <a href="#contact" data-sec="contact" class="nav-cta">Contact</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="icon-btn" id="themeToggle" aria-label="Toggle light/dark theme" title="Toggle theme">
+          <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>
+        </button>
+        <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false">
+          <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- HERO -->
+    <section class="hero container">
+      <div class="hero-text reveal">
+        <span class="badge" id="availability"><i class="dot"></i> Available for opportunities</span>
+        <h1>Hi, I'm <span class="grad" id="heroName">…</span></h1>
+        <h2 class="hero-title" id="heroTitle"></h2>
+        <p class="hero-tagline" id="heroTagline"></p>
+        <div class="hero-ctas">
+          <a href="#projects" class="btn btn-primary">View my work</a>
+          <a href="#meet" class="btn btn-ghost" id="heroBook">Book a meeting</a>
+          <a href="#" class="btn btn-ghost hidden" id="heroResume" target="_blank" rel="noopener">Download CV</a>
+        </div>
+        <div class="socials" id="heroSocials"></div>
+      </div>
+      <div class="hero-visual reveal">
+        <div class="avatar-ring"><img id="heroAvatar" alt="Profile photo" src="/assets/avatar.svg"></div>
+        <div class="float-card fc-1"><b id="statYears">—</b><span>Years experience</span></div>
+        <div class="float-card fc-2"><b id="statProjects">—</b><span>Projects shipped</span></div>
+      </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section id="about" class="section container" data-sec="about">
+      <div class="section-head reveal"><span class="eyebrow">01 · About</span><h2>About me</h2></div>
+      <div class="about-grid">
+        <div class="about-text reveal" id="aboutText"></div>
+        <div class="about-facts reveal">
+          <div class="fact"><span>Location</span><b id="factLocation">—</b></div>
+          <div class="fact"><span>Email</span><b id="factEmail">—</b></div>
+          <div class="fact"><span>Experience</span><b id="factYears">—</b></div>
+          <div class="fact"><span>Certifications</span><b id="factCerts">—</b></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EXPERIENCE -->
+    <section id="experience" class="section container" data-sec="experience">
+      <div class="section-head reveal"><span class="eyebrow">02 · Experience</span><h2>Where I've worked</h2></div>
+      <div class="timeline" id="experienceList"></div>
+    </section>
+
+    <!-- EDUCATION -->
+    <section id="education" class="section container" data-sec="education">
+      <div class="section-head reveal"><span class="eyebrow">03 · Education</span><h2>Education</h2></div>
+      <div class="cards-2" id="educationList"></div>
+    </section>
+
+    <!-- SKILLS -->
+    <section id="skills" class="section container" data-sec="skills">
+      <div class="section-head reveal"><span class="eyebrow">04 · Skills</span><h2>Skills &amp; tools</h2></div>
+      <div class="skills-grid" id="skillsList"></div>
+    </section>
+
+    <!-- CERTIFICATIONS -->
+    <section id="certifications" class="section container" data-sec="certifications">
+      <div class="section-head reveal"><span class="eyebrow">05 · Certifications</span><h2>Certifications</h2></div>
+      <div class="cert-grid" id="certList"></div>
+    </section>
+
+    <!-- PROJECTS -->
+    <section id="projects" class="section container" data-sec="projects">
+      <div class="section-head reveal"><span class="eyebrow">06 · Projects</span><h2>Selected projects</h2></div>
+      <div class="filters" id="projectFilters" role="tablist" aria-label="Filter projects"></div>
+      <div class="project-grid" id="projectList"></div>
+    </section>
+
+    <!-- MEETING SCHEDULER -->
+    <section id="meet" class="section container" data-sec="meetings">
+      <div class="section-head reveal"><span class="eyebrow">07 · Schedule</span><h2>Book a meeting</h2><p class="muted">Pick a time that works for you — you'll get a calendar invite by email instantly.</p></div>
+      <div class="scheduler glass reveal">
+        <div class="sched-step">
+          <h3><span class="step">1</span> Choose a day</h3>
+          <div class="day-strip" id="dayStrip"><p class="muted">Loading availability…</p></div>
+          <h3><span class="step">2</span> Choose a time <small class="muted" id="tzNote"></small></h3>
+          <div class="slot-grid" id="slotGrid"><p class="muted">Select a day to see open times.</p></div>
+        </div>
+        <form class="sched-form" id="bookForm" novalidate>
+          <h3><span class="step">3</span> Your details</h3>
+          <div class="selected-slot" id="selectedSlot">No time selected yet</div>
+          <label>Name<input name="name" required maxlength="120" autocomplete="name"></label>
+          <label>Email<input name="email" type="email" required maxlength="254" autocomplete="email"></label>
+          <label>Phone <small class="muted">(optional)</small><input name="phone" maxlength="40" autocomplete="tel"></label>
+          <label>Topic<input name="topic" maxlength="160" placeholder="e.g. Interview, project discussion"></label>
+          <label>Notes <small class="muted">(optional)</small><textarea name="notes" rows="3" maxlength="2000"></textarea></label>
+          <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <button class="btn btn-primary btn-block" type="submit" id="bookBtn" disabled>Confirm booking</button>
+          <p class="form-status" id="bookStatus" role="status"></p>
+        </form>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contact" class="section container" data-sec="contact">
+      <div class="section-head reveal"><span class="eyebrow">08 · Contact</span><h2>Let's work together</h2><p class="muted">Have an opportunity or a question? Send a message — it reaches me directly.</p></div>
+      <div class="contact-grid">
+        <div class="contact-info glass reveal">
+          <div class="ci-row"><span class="ci-ico">✉</span><div><small>Email</small><a id="ciEmail" href="#">—</a></div></div>
+          <div class="ci-row" id="ciPhoneRow"><span class="ci-ico">☏</span><div><small>Phone</small><a id="ciPhone" href="#">—</a></div></div>
+          <div class="ci-row"><span class="ci-ico">⌖</span><div><small>Location</small><span id="ciLocation">—</span></div></div>
+          <div class="socials" id="contactSocials"></div>
+        </div>
+        <form class="contact-form glass reveal" id="contactForm" novalidate>
+          <div class="row-2">
+            <label>Name<input name="name" required maxlength="120" autocomplete="name"></label>
+            <label>Email<input name="email" type="email" required maxlength="254" autocomplete="email"></label>
+          </div>
+          <div class="row-2">
+            <label>Phone <small class="muted">(optional)</small><input name="phone" maxlength="40" autocomplete="tel"></label>
+            <label>Subject<input name="subject" maxlength="200"></label>
+          </div>
+          <label>Message<textarea name="message" rows="6" required maxlength="5000"></textarea></label>
+          <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <button class="btn btn-primary" type="submit" id="contactBtn">Send message</button>
+          <p class="form-status" id="contactStatus" role="status"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p>© <span id="year"></span> <span id="footerName"></span>. All rights reserved.</p>
+      <div class="socials" id="footerSocials"></div>
+    </div>
+  </footer>
+
+  <!-- MIKE: AI assistant -->
+  <button class="mike-launcher" id="mikeLauncher" aria-label="Chat with Mike, the AI assistant" aria-expanded="false">
+    <span class="mike-face">M</span><span class="mike-label">Ask Mike</span><i class="pulse"></i>
+  </button>
+  <aside class="mike-panel" id="mikePanel" aria-label="Mike AI assistant" hidden>
+    <header class="mike-head">
+      <div class="mike-avatar">M</div>
+      <div><b>Mike</b><small><i class="dot"></i> AI assistant · online</small></div>
+      <button class="icon-btn" id="mikeReset" title="New conversation" aria-label="New conversation">↺</button>
+      <button class="icon-btn" id="mikeClose" title="Close" aria-label="Close chat">✕</button>
+    </header>
+    <div class="mike-body" id="mikeBody" aria-live="polite"></div>
+    <div class="mike-chips" id="mikeChips">
+      <button data-q="What are the key skills?">Key skills</button>
+      <button data-q="Tell me about the projects">Projects</button>
+      <button data-q="Summarise the work experience">Experience</button>
+      <button data-q="I'd like to book a meeting">Book a meeting</button>
+    </div>
+    <form class="mike-input" id="mikeForm">
+      <input id="mikeText" placeholder="Ask Mike anything…" maxlength="1000" autocomplete="off" aria-label="Message Mike">
+      <button type="submit" aria-label="Send"><svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg></button>
+    </form>
+  </aside>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="/js/app.js" defer></script>
+  <script src="/js/mike.js" defer></script>
+</body>
+</html>

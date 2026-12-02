@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Admin · Portfolio</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-brand"><span class="login-logo sm">G</span><div><b>Admin portal</b><small id="sbEmail"></small></div></div>
+    <nav class="sb-nav" id="sbNav">
+      <small class="sb-label">Overview</small>
+      <a href="#dashboard" data-view="dashboard">📊 Dashboard</a>
+      <small class="sb-label">Website content</small>
+      <a href="#profile" data-view="profile">👤 Profile &amp; About</a>
+      <a href="#content/experience" data-view="content/experience">💼 Experience</a>
+      <a href="#content/education" data-view="content/education">🎓 Education</a>
+      <a href="#content/skills" data-view="content/skills">🛠 Skills</a>
+      <a href="#content/certifications" data-view="content/certifications">🏅 Certifications</a>
+      <a href="#content/projects" data-view="content/projects">🚀 Projects</a>
+      <a href="#media" data-view="media">🖼 Media library</a>
+      <small class="sb-label">Communication</small>
+      <a href="#inbox" data-view="inbox">📬 Inbox <span class="pill" id="unreadPill"></span></a>
+      <a href="#meetings" data-view="meetings">📅 Meetings</a>
+      <a href="#availability" data-view="availability">🕑 Availability</a>
+      <a href="#chats" data-view="chats">🤖 Mike conversations</a>
+      <small class="sb-label">Productivity</small>
+      <a href="#planner" data-view="planner">🗒 Daily planner</a>
+      <small class="sb-label">System</small>
+      <a href="#settings" data-view="settings">⚙ Settings &amp; automation</a>
+      <a href="#account" data-view="account">🔐 Account &amp; backup</a>
+    </nav>
+    <div class="sb-foot">
+      <a class="btn btn-ghost btn-sm" href="/" target="_blank" rel="noopener">View site ↗</a>
+      <button class="btn btn-ghost btn-sm" id="logoutBtn">Sign out</button>
+    </div>
+  </aside>
+  <div class="sb-backdrop" id="sbBackdrop"></div>
+
+  <main class="main">
+    <header class="topbar">
+      <button class="icon-btn menu" id="menuBtn" aria-label="Menu">☰</button>
+      <h1 id="viewTitle">Dashboard</h1>
+      <div class="topbar-actions" id="topActions"></div>
+    </header>
+    <section class="view" id="view"><div class="loading">Loading…</div></section>
+  </main>
+
+  <dialog class="modal" id="modal">
+    <form method="dialog" class="modal-inner" id="modalForm" novalidate>
+      <header><h2 id="modalTitle"></h2><button type="button" class="icon-btn" id="modalClose" aria-label="Close">✕</button></header>
+      <div class="modal-body" id="modalBody"></div>
+      <footer id="modalFoot"></footer>
+    </form>
+  </dialog>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="js/admin.js"></script>
+</body>
+</html>
