@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Admin sign in</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="login-page">
+  <form class="login-card" id="loginForm" novalidate>
+    <div class="login-logo">G</div>
+    <h1>Admin portal</h1>
+    <p class="muted">Sign in to manage your portfolio</p>
+    <label>Email<input type="email" name="email" required autocomplete="username" autofocus></label>
+    <label>Password
+      <span class="pw-wrap"><input type="password" name="password" required autocomplete="current-password"><button type="button" class="pw-toggle" id="pwToggle" aria-label="Show password">Show</button></span>
+    </label>
+    <button class="btn btn-primary btn-block" type="submit" id="loginBtn">Sign in</button>
+    <p class="form-error" id="loginError" role="alert"></p>
+    <a class="back-link" href="/">← Back to website</a>
+  </form>
+  <script src="js/login.js"></script>
+</body>
+</html>

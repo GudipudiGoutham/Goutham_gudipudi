@@ -1,0 +1,143 @@
+'use strict';
+const { test, before, after } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'portfolio-test-'));
+Object.assign(process.env, {
+  DATA_DIR: path.join(tmp, 'data'), UPLOAD_DIR: path.join(tmp, 'uploads'),
+  ADMIN_EMAIL: 'admin@test.dev', ADMIN_PASSWORD: 'Sup3rSecretPass', JWT_SECRET: 'x'.repeat(40),
+  ANTHROPIC_API_KEY: '', ANTHROPIC_AUTH_TOKEN: '', SMTP_HOST: '', TWILIO_ACCOUNT_SID: '', TIMEZONE: 'UTC', ADMIN_PATH: 'secret-admin',
+});
+
+const { app } = require('../server/index');
+const auth = require('../server/middleware/auth');
+const { seedIfEmpty } = require('../server/seed');
+
+let server, base, cookie = '';
+const req = async (method, url, body, extra = {}) => {
+  const res = await fetch(base + url, {
+    method, redirect: 'manual',
+    headers: { 'Content-Type': 'application/json', ...(cookie && { Cookie: cookie }), ...extra },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const text = await res.text();
+  let json; try { json = JSON.parse(text); } catch { json = text; }
+  return { status: res.status, body: json, headers: res.headers };
+};
+
+before(async () => {
+  auth.ensureAdmin();
+  seedIfEmpty();
+  await new Promise((r) => { server = app.listen(0, r); });
+  base = `http://127.0.0.1:${server.address().port}`;
+});
+after(() => { server.close(); fs.rmSync(tmp, { recursive: true, force: true }); });
+
+test('public portfolio is served with seeded content', async () => {
+  const r = await req('GET', '/api/portfolio');
+  assert.equal(r.status, 200);
+  assert.ok(r.body.profile.name);
+  assert.ok(r.body.projects.length > 0);
+  assert.equal(r.body.profile.passwordHash, undefined);
+});
+
+test('admin API and admin page are protected', async () => {
+  assert.equal((await req('GET', '/api/admin/overview')).status, 401);
+  const page = await req('GET', '/secret-admin/');
+  assert.equal(page.status, 302);
+  assert.match(page.headers.get('location'), /\/secret-admin\/login$/);
+  assert.equal(page.headers.get('x-robots-tag'), 'noindex, nofollow');
+  assert.equal((await req('GET', '/admin/')).status, 404, 'default /admin path should not exist when ADMIN_PATH is changed');
+});
+
+test('login rejects bad password and accepts the right one', async () => {
+  assert.equal((await req('POST', '/api/auth/login', { email: 'admin@test.dev', password: 'nope' })).status, 401);
+  const ok = await req('POST', '/api/auth/login', { email: 'admin@test.dev', password: 'Sup3rSecretPass' });
+  assert.equal(ok.status, 200);
+  cookie = ok.headers.get('set-cookie').split(';')[0];
+  assert.match(ok.headers.get('set-cookie'), /HttpOnly/i);
+  assert.equal((await req('GET', '/api/admin/overview')).status, 200);
+});
+
+test('cross-origin admin writes are blocked', async () => {
+  const r = await req('PUT', '/api/admin/profile', { name: 'Hacker' }, { Origin: 'https://evil.example' });
+  assert.equal(r.status, 403);
+});
+
+test('admin edits appear on the public site', async () => {
+  await req('PUT', '/api/admin/profile', { name: 'Goutham Test', title: 'Engineer' });
+  const created = await req('POST', '/api/admin/content/projects', { title: 'Brand New Project', tech: 'Node, AI', featured: true });
+  assert.equal(created.status, 201);
+  assert.deepEqual(created.body.tech, ['Node', 'AI']);
+  const pub = await req('GET', '/api/portfolio');
+  assert.equal(pub.body.profile.name, 'Goutham Test');
+  assert.ok(pub.body.projects.some((p) => p.title === 'Brand New Project'));
+  assert.equal((await req('POST', '/api/admin/content/projects', { title: '' })).status, 400);
+  assert.equal((await req('DELETE', `/api/admin/content/projects/${created.body.id}`)).status, 200);
+});
+
+test('contact form stores the message in the admin inbox', async () => {
+  assert.equal((await req('POST', '/api/contact', { name: 'A', email: 'bad', message: 'hello there' })).status, 400);
+  const r = await req('POST', '/api/contact', { name: 'Recruiter', email: 'r@company.com', subject: 'Role', message: 'We would like to talk.' });
+  assert.equal(r.status, 200);
+  const inbox = await req('GET', '/api/admin/messages');
+  assert.ok(inbox.body.some((m) => m.email === 'r@company.com' && m.status === 'new'));
+});
+
+test('meeting booking works and prevents double booking', async () => {
+  // Open every day, all day, no notice, so the test is time-independent.
+  const all = { start: '00:00', end: '23:59' };
+  await req('PUT', '/api/admin/availability', { enabled: true, slotMinutes: 30, bufferMinutes: 0, minNoticeHours: 0, maxDaysAhead: 10, days: { mon: [all], tue: [all], wed: [all], thu: [all], fri: [all], sat: [all], sun: [all] } });
+  const days = await req('GET', '/api/meetings/days');
+  assert.ok(days.body.days.length > 0);
+  const date = days.body.days[1]?.date || days.body.days[0].date;
+  const slots = await req('GET', `/api/meetings/slots?date=${date}`);
+  const start = slots.body.slots[0];
+  const book = { name: 'Guest', email: 'guest@x.com', topic: 'Intro', start, timezone: 'Europe/London' };
+  assert.equal((await req('POST', '/api/meetings/book', book)).status, 200);
+  assert.equal((await req('POST', '/api/meetings/book', book)).status, 409);
+  const after = await req('GET', `/api/meetings/slots?date=${date}`);
+  assert.ok(!after.body.slots.includes(start));
+});
+
+test('Mike answers (offline mode) and suggests booking', async () => {
+  const r = await req('POST', '/api/chat', { sessionId: 's1', messages: [{ role: 'user', content: 'Can I schedule a call?' }] });
+  assert.equal(r.status, 200);
+  assert.ok(r.body.reply.length > 0);
+  assert.deepEqual(r.body.actions, ['book']);
+  assert.ok(!r.body.reply.includes('[[action'));
+});
+
+test('planner tasks CRUD', async () => {
+  const t = await req('POST', '/api/admin/tasks', { title: 'Apply to jobs', date: '2030-01-01', time: '09:00', priority: 'high' });
+  assert.equal(t.status, 201);
+  const done = await req('PUT', `/api/admin/tasks/${t.body.id}`, { done: true });
+  assert.equal(done.body.done, true);
+  const agenda = await req('GET', '/api/admin/agenda?date=2030-01-01');
+  assert.equal(agenda.body.tasks.length, 1);
+});
+
+test('uploads reject files whose content does not match their type', async () => {
+  const fd = new FormData();
+  fd.append('file', new Blob(['<script>alert(1)</script>'], { type: 'image/png' }), 'x.png');
+  const res = await fetch(`${base}/api/admin/upload`, { method: 'POST', headers: { Cookie: cookie }, body: fd });
+  assert.equal(res.status, 400);
+  const png = Buffer.from('89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000a49444154789c6300010000050001ff0a2db40000000049454e44ae426082', 'hex');
+  const fd2 = new FormData();
+  fd2.append('file', new Blob([png], { type: 'image/png' }), 'dot.png');
+  const ok = await fetch(`${base}/api/admin/upload`, { method: 'POST', headers: { Cookie: cookie }, body: fd2 });
+  assert.equal(ok.status, 201);
+  const { url } = await ok.json();
+  assert.equal((await fetch(base + url)).status, 200);
+});
+
+test('changing the password signs out old sessions', async () => {
+  const old = cookie;
+  const r = await req('POST', '/api/auth/credentials', { currentPassword: 'Sup3rSecretPass', newPassword: 'An0therGoodPass' });
+  assert.equal(r.status, 200);
+  const res = await fetch(`${base}/api/admin/overview`, { headers: { Cookie: old } });
+  assert.equal(res.status, 401);
+});

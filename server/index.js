@@ -1,0 +1,90 @@
+'use strict';
+const express = require('express');
+const helmet = require('helmet');
+const compression = require('compression');
+const cookieParser = require('cookie-parser');
+const path = require('path');
+const fs = require('fs');
+const config = require('./config');
+const auth = require('./middleware/auth');
+const { seedIfEmpty } = require('./seed');
+
+const app = express();
+app.set('trust proxy', 1);
+app.disable('x-powered-by');
+
+app.use(helmet({
+  contentSecurityPolicy: {
+    directives: {
+      defaultSrc: ["'self'"],
+      scriptSrc: ["'self'"],
+      styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+      fontSrc: ["'self'", 'https://fonts.gstatic.com', 'data:'],
+      imgSrc: ["'self'", 'data:', 'blob:', 'https:'],
+      connectSrc: ["'self'"],
+      frameAncestors: ["'none'"],
+      objectSrc: ["'none'"],
+      upgradeInsecureRequests: config.isProd ? [] : null,
+    },
+  },
+  crossOriginEmbedderPolicy: false,
+}));
+app.use(compression({ filter: (req, res) => !req.path.startsWith('/api/events') && compression.filter(req, res) }));
+app.use(cookieParser());
+app.use(express.json({ limit: '5mb' }));
+
+// ---------- API
+app.use('/api', require('./routes/public'));
+app.use('/api/auth', require('./routes/auth'));
+app.use('/api/admin', (req, res, next) => { res.set('Cache-Control', 'no-store'); next(); }, require('./routes/admin'));
+app.get('/api/health', (req, res) => res.json({ ok: true, uptime: process.uptime() }));
+app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
+
+// ---------- Uploaded media (images, resume)
+app.use('/uploads', express.static(config.paths.uploads, { maxAge: '7d', setHeaders: (res) => res.set('X-Content-Type-Options', 'nosniff') }));
+
+// ---------- Admin portal: separate folder, separate path, never indexed, login-gated.
+const adminRouter = express.Router();
+adminRouter.use((req, res, next) => { res.set({ 'X-Robots-Tag': 'noindex, nofollow', 'Cache-Control': 'no-store' }); next(); });
+adminRouter.get(['/', '/index.html'], (req, res) => {
+  if (!req.originalUrl.split('?')[0].endsWith('/') && !req.originalUrl.includes('index.html')) return res.redirect(301, `${config.adminPath}/`);
+  if (!auth.verify(req)) return res.redirect(`${config.adminPath}/login`);
+  res.sendFile(path.join(config.paths.admin, 'index.html'));
+});
+adminRouter.get(['/login', '/login.html'], (req, res) => {
+  if (auth.verify(req)) return res.redirect(`${config.adminPath}/`);
+  res.sendFile(path.join(config.paths.admin, 'login.html'));
+});
+adminRouter.use(express.static(config.paths.admin, { index: false }));
+app.use(config.adminPath, adminRouter);
+
+// ---------- Public portfolio
+app.get('/robots.txt', (req, res) => res.type('text/plain').send(`User-agent: *\nAllow: /\nDisallow: /api/\n`));
+app.use(express.static(config.paths.public, { maxAge: config.isProd ? '1h' : 0 }));
+app.use((req, res) => res.status(404).sendFile(path.join(config.paths.public, '404.html')));
+
+// ---------- Errors
+app.use((err, req, res, next) => { // eslint-disable-line no-unused-vars
+  const status = err.status || (err.code === 'LIMIT_FILE_SIZE' ? 413 : err.type === 'entity.too.large' ? 413 : 500);
+  if (status >= 500) console.error('[error]', err);
+  const message = status >= 500 ? 'Something went wrong' : err.code === 'LIMIT_FILE_SIZE' ? 'File is too large (max 8 MB)' : err.message;
+  if (req.path.startsWith('/api')) return res.status(status).json({ error: message });
+  res.status(status).send(message);
+});
+
+process.on('unhandledRejection', (err) => console.error('[unhandledRejection]', err));
+
+function start() {
+  fs.mkdirSync(config.paths.uploads, { recursive: true });
+  auth.ensureAdmin();
+  seedIfEmpty();
+  require('./services/jobs').start();
+  return app.listen(config.port, () => {
+    console.log(`\n  Portfolio  → ${config.siteUrl}/`);
+    console.log(`  Admin      → ${config.siteUrl}${config.adminPath}  (${config.adminEmail})`);
+    console.log(`  Mike AI    → ${config.ai.enabled ? `Claude (${config.ai.model})` : 'offline mode (set ANTHROPIC_API_KEY)'}\n`);
+  });
+}
+
+if (require.main === module) start();
+module.exports = { app, start };
