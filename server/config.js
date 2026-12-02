@@ -60,7 +60,8 @@ const config = {
 
   ai: {
     model: process.env.MIKE_MODEL || 'claude-opus-5-5',
-    enabled: Boolean(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN),
+    key: process.env.ANTHROPIC_API_KEY || '',
+    get enabled() { return Boolean(this.key || process.env.ANTHROPIC_AUTH_TOKEN); },
   },
 };
 

@@ -78,6 +78,7 @@ function start() {
   fs.mkdirSync(config.paths.uploads, { recursive: true });
   auth.ensureAdmin();
   seedIfEmpty();
+  require('./services/integrations').apply();
   require('./services/jobs').start();
   return app.listen(config.port, () => {
     console.log(`\n  Portfolio  → ${config.siteUrl}/`);

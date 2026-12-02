@@ -9,6 +9,12 @@
 #     sudo bash setup.sh goutham.duckdns.org you@example.com
 #
 #  Safe to run again: it updates the code and keeps your .env and data.
+#
+#  No-terminal install: paste deploy/oracle-user-data.sh into Oracle's
+#  "Initialization script" box when creating the server — it runs this
+#  automatically on first boot. Optional env vars:
+#     ADMIN_PASSWORD_CHOICE  admin password to use (else a random one is generated)
+#     ADMIN_PATH_CHOICE      private admin path, e.g. "studio-goutham" (else random)
 # ---------------------------------------------------------------------------
 set -euo pipefail
 
@@ -22,14 +28,27 @@ APP_USER=portfolio
 [ "$(id -u)" -eq 0 ] || { echo "Please run with sudo:  sudo bash $0 <domain> <admin-email>"; exit 1; }
 if [ -z "$DOMAIN" ]; then read -rp "Your domain (e.g. goutham.duckdns.org): " DOMAIN; fi
 if [ -z "$ADMIN_EMAIL" ]; then read -rp "Admin login email: " ADMIN_EMAIL; fi
+if [ -n "${ADMIN_PASSWORD_CHOICE:-}" ] && ! printf '%s' "$ADMIN_PASSWORD_CHOICE" | grep -Eq '^[A-Za-z0-9@%+=:,._!-]{10,64}$'; then
+  echo "ADMIN_PASSWORD_CHOICE must be 10-64 characters: letters, numbers and @ % + = : , . _ ! - only."; exit 1
+fi
 DOMAIN="${DOMAIN#http://}"; DOMAIN="${DOMAIN#https://}"; DOMAIN="${DOMAIN%%/*}"
 
 step() { printf '\n\033[1;35m==> %s\033[0m\n' "$*"; }
+# On a brand-new server, Ubuntu's automatic updates may hold the package lock for a few minutes.
+wait_for_apt() {
+  local i=0
+  while pgrep -x apt-get >/dev/null || pgrep -x dpkg >/dev/null || pgrep -f unattended-upgr >/dev/null; do
+    [ $((i % 6)) -eq 0 ] && echo "   waiting for system updates to finish…"
+    i=$((i + 1)); [ $i -gt 120 ] && break; sleep 5
+  done
+}
+APT="apt-get -o DPkg::Lock::Timeout=900"
 
 step "Installing system packages"
 export DEBIAN_FRONTEND=noninteractive
-apt-get update -y
-apt-get install -y curl git ca-certificates gnupg debian-keyring debian-archive-keyring apt-transport-https iptables-persistent openssl
+wait_for_apt
+$APT update -y
+$APT install -y curl git ca-certificates gnupg debian-keyring debian-archive-keyring apt-transport-https iptables-persistent openssl
 
 step "Opening ports 80 and 443 in the server firewall"
 # Oracle's Ubuntu images block everything except SSH with iptables by default.
@@ -54,8 +73,9 @@ fi
 
 step "Installing Node.js 22"
 if ! command -v node >/dev/null || [ "$(node -v | cut -d. -f1 | tr -d v)" -lt 20 ]; then
+  wait_for_apt
   curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
-  apt-get install -y nodejs
+  $APT install -y nodejs
 fi
 node -v
 
@@ -63,8 +83,8 @@ step "Installing Caddy (automatic free HTTPS certificates)"
 if ! command -v caddy >/dev/null; then
   curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/gpg.key' | gpg --dearmor --yes -o /usr/share/keyrings/caddy-stable-archive-keyring.gpg
   curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/debian.deb.txt' > /etc/apt/sources.list.d/caddy-stable.list
-  apt-get update -y
-  apt-get install -y caddy
+  $APT update -y
+  $APT install -y caddy
 fi
 
 step "Downloading the portfolio"
@@ -83,10 +103,14 @@ sudo -u "$APP_USER" mkdir -p data uploads
 NEW_PASSWORD=""
 if [ ! -f .env ]; then
   step "Creating .env"
-  NEW_PASSWORD="$(openssl rand -base64 18 | tr -d '/+=' | cut -c1-16)Aa1"
-  ADMIN_PATH="studio-$(openssl rand -hex 3)"
+  NEW_PASSWORD="${ADMIN_PASSWORD_CHOICE:-$(openssl rand -base64 18 | tr -d '/+=' | cut -c1-16)Aa1}"
+  ADMIN_PATH="${ADMIN_PATH_CHOICE:-studio-$(openssl rand -hex 3)}"
+  ADMIN_PATH="$(echo "$ADMIN_PATH" | tr -cd 'A-Za-z0-9_-')"
   cp .env.example .env
-  set_env() { if grep -q "^$1=" .env; then sed -i "s|^$1=.*|$1=$2|" .env; else echo "$1=$2" >> .env; fi; }
+  set_env() {
+    local v; v="$(printf '%s' "$2" | sed -e 's/[\\/&|]/\\&/g')"
+    if grep -q "^$1=" .env; then sed -i "s|^$1=.*|$1=$v|" .env; else printf '%s=%s\n' "$1" "$2" >> .env; fi
+  }
   set_env NODE_ENV production
   set_env PORT 3000
   set_env SITE_URL "https://$DOMAIN"
